@@ -48,6 +48,13 @@ struct SelectorView: View {
     @State private var showSettings = false
     @State var lastSelected: ChapterPointer = .init(bookID: 0, bookName: "None Chosen", chapter: 0, canonicalKey: "None")
     @State private var markedAsRead = false
+    /// True from the moment Choose Chapter is tapped until the result has
+    /// been saved, so a rapid second tap can't log two selections.
+    @State private var isChoosing = false
+    @State private var showingClearConfirmation = false
+
+    /// Scales with Dynamic Type so the filter button's glyph never outgrows it.
+    @ScaledMetric(relativeTo: .title) private var filterButtonSize: CGFloat = 62
 
     // Reading session completion prompt, shown when logging from here
     // finishes a book that's already in Currently Reading (same alert as
@@ -218,7 +225,24 @@ struct SelectorView: View {
         }
     }
 
-    /// iPad shows the title inside the (margined) content so it lines up with it.
+    /// Books the current filter allows; empty means Choose Chapter has nothing to pick from.
+    private var filteredBookCount: Int {
+        bible.filteredBooks(
+            for: selectedTranslation,
+            matchingGroups: selectedGroupsBinding.wrappedValue,
+            groupMode: groupMode,
+            customGroupKeys: selectedCustomGroupKeys
+        ).count
+    }
+
+    /// Short description of the active filter, shown under the Choose Chapter row.
+    private var filterSummary: String {
+        let count = filteredBookCount
+        if count == 0 { return "No books match your filter" }
+        if groupMode == "all" && !includeCurrentlyReadingFilter { return "Choosing from all books" }
+        return "Choosing from \(count) \(count == 1 ? "book" : "books")"
+    }
+
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     /// iPad has more room, so the recents list can show a couple more entries.
@@ -235,14 +259,6 @@ struct SelectorView: View {
 
                 ScrollView {
                   VStack {
-
-                    if isPad {
-                        Text("ScripturePal")
-                            .font(.largeTitle.bold())
-                            .foregroundColor(themeManager.current.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal)
-                    }
 
                     VStack {
                         VStack(alignment: .leading) {
@@ -268,9 +284,15 @@ struct SelectorView: View {
                                 NavigationLink {
                                     BookDetailView(book: selectedBook)
                                 } label: {
-                                    Text("\(lastSelected.bookName) \(lastSelected.chapter)")
+                                    HStack(spacing: 6) {
+                                        Text("\(lastSelected.bookName) \(lastSelected.chapter)")
+                                        Image(systemName: "chevron.right")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundColor(themeManager.current.textSecondary)
+                                    }
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityHint("Opens book details")
                             } else {
                                 Text(
                                     lastSelected.bookID != 0
@@ -297,7 +319,7 @@ struct SelectorView: View {
                                     systemImage: currentSelectionMarked ? "checkmark.circle.fill" : "book.pages"
                                 )
                                 .font(.subheadline.weight(.medium))
-                                .foregroundColor(currentSelectionMarked ? themeManager.current.primary.opacity(0.5) : themeManager.current.primary)
+                                .foregroundColor(currentSelectionMarked ? themeManager.current.textSecondary : themeManager.current.primary)
                             }
                             .disabled(currentSelectionMarked)
                             .padding(.top, 6)
@@ -307,7 +329,7 @@ struct SelectorView: View {
                         Spacer()
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 180)
+                    .frame(minHeight: 180)
                     .background(
                         RoundedRectangle(cornerRadius: 18)
                             .fill(themeManager.current.secondary.opacity(0.15))
@@ -323,17 +345,21 @@ struct SelectorView: View {
                     HStack(spacing: 12) {
                         // Main Button
                         Button {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                translationAtLastSelected = selectedTranslation
-                            }
-                            
+                            guard !isChoosing else { return }
+
                             if let result = bible.randomChapter(
                                 for: selectedTranslation,
                                 selectedGroups: selectedGroupsBinding.wrappedValue,
                                 groupMode: groupMode,
                                 customGroupKeys: selectedCustomGroupKeys
                             ) {
+                                isChoosing = true
+                                let translation = selectedTranslation
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                    translationAtLastSelected = translation
+                                }
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                    isChoosing = false
                                     lastSelected = result
                                     markedAsRead = false
                                     var updated = recentSelections
@@ -347,10 +373,11 @@ struct SelectorView: View {
                             Label("Choose Chapter", systemImage: "book")
                                 .font(.title2.bold())
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 50)
-                            
+                                .frame(minHeight: 50)
+
                         }
                         .glassProminentOrFallback(tint: themeManager.current.primary)
+                        .disabled(filteredBookCount == 0 || isChoosing)
 
 
                         // Customization Button
@@ -359,9 +386,11 @@ struct SelectorView: View {
                         } label: {
                             Image(systemName: "line.3.horizontal.decrease")
                                 .font(.title.bold())
-                                .frame(width: 62, height: 62)
+                                .frame(width: filterButtonSize, height: filterButtonSize)
                         }
                         .glassCircleOrFallback()
+                        .accessibilityLabel("Filter books")
+                        .accessibilityValue(filterSummary)
                         .sheet(isPresented: $showingGroupSelector) {
                             GroupSelectionView(
                                 selectedGroups: selectedGroupsBinding,
@@ -379,6 +408,11 @@ struct SelectorView: View {
                     }
                     .padding(.horizontal)
 
+                    Text(filterSummary)
+                        .font(.caption)
+                        .foregroundColor(filteredBookCount == 0 ? themeManager.current.warning : themeManager.current.textSecondary)
+                        .padding(.top, 8)
+
                     // ── Recent chapters list ──────────────────────────────────
                     // Hidden (not cleared) when switched off in Settings, so
                     // turning it back on restores the entries.
@@ -395,6 +429,7 @@ struct SelectorView: View {
                                             recentLeading(selection)
                                         }
                                         .buttonStyle(.plain)
+                                        .accessibilityHint("Opens book details")
                                     } else {
                                         recentLeading(selection)
                                     }
@@ -413,9 +448,14 @@ struct SelectorView: View {
                                               : "book.pages")
                                             .font(.title3)
                                             .foregroundColor(selection.markedAsRead
-                                                ? themeManager.current.primary.opacity(0.4)
+                                                ? themeManager.current.textSecondary
                                                 : themeManager.current.primary)
+                                            .frame(minWidth: 44, minHeight: 44)
+                                            .contentShape(Rectangle())
                                     }
+                                    .accessibilityLabel(selection.markedAsRead
+                                        ? "\(selection.pointer.bookName) \(selection.pointer.chapter), marked as read"
+                                        : "Mark \(selection.pointer.bookName) \(selection.pointer.chapter) as read")
                                     .disabled(selection.markedAsRead)
                                     .animation(.easeInOut(duration: 0.2), value: selection.markedAsRead)
                                 }
@@ -432,13 +472,21 @@ struct SelectorView: View {
                                 .padding(.horizontal)
 
                             Button {
-                                saveSelections([])
+                                showingClearConfirmation = true
                             } label: {
                                 Text("Clear")
                                     .font(.subheadline.weight(.medium))
                                     .foregroundColor(themeManager.current.warning)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
+                            }
+                            // Attached here (not to the screen) so on iPad the popover
+                            // anchors to the Clear button instead of the top of the page.
+                            .confirmationDialog("Clear recent chapters?", isPresented: $showingClearConfirmation, titleVisibility: .visible) {
+                                Button("Clear", role: .destructive) { saveSelections([]) }
+                                Button("Cancel", role: .cancel) { }
+                            } message: {
+                                Text("This only clears this list. Your reading log isn't affected.")
                             }
                         }
                         .background(
@@ -457,17 +505,17 @@ struct SelectorView: View {
                   .frame(maxWidth: 640)
                   .frame(maxWidth: .infinity)
                 }
-                .navigationTitle(isPad ? "" : "ScripturePal")
-                .navigationBarTitleDisplayMode(isPad ? .inline : .automatic)
+                .navigationTitle("ScripturePal")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             showSettings = true
                         } label: {
                             Image(systemName: "gear")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.body.weight(.semibold))
                                 .padding(6)
                         }
+                        .accessibilityLabel("Settings")
 
                     }
                 }
