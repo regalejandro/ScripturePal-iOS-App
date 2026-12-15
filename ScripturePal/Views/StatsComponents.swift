@@ -834,11 +834,11 @@ extension View {
         self
             .padding(14)
             .background(
-                RoundedRectangle(cornerRadius: 18)
+                RoundedRectangle(cornerRadius: Metrics.cardRadius)
                     .fill(theme.secondary.opacity(0.15))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 18)
+                RoundedRectangle(cornerRadius: Metrics.cardRadius)
                     .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
             )
     }

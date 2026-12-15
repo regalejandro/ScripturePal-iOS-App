@@ -331,11 +331,11 @@ struct SelectorView: View {
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 180)
                     .background(
-                        RoundedRectangle(cornerRadius: 18)
+                        RoundedRectangle(cornerRadius: Metrics.cardRadius)
                             .fill(themeManager.current.secondary.opacity(0.15))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 18)
+                        RoundedRectangle(cornerRadius: Metrics.cardRadius)
                             .stroke(themeManager.current.secondary.opacity(0.9), lineWidth: 1)
                     )
                     .padding()
@@ -490,11 +490,11 @@ struct SelectorView: View {
                             }
                         }
                         .background(
-                            RoundedRectangle(cornerRadius: 18)
+                            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                                 .fill(themeManager.current.secondary.opacity(0.15))
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 18)
+                            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                                 .stroke(themeManager.current.secondary.opacity(0.9), lineWidth: 1)
                         )
                         .padding(.horizontal)

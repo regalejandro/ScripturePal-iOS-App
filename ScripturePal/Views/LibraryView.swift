@@ -37,8 +37,8 @@ struct LibraryView: View {
     /// Caps content width on wide/landscape screens so there's margin at the edges.
     private let maxContentWidth: CGFloat = 640
 
-    /// iPad shows the title inside the (margined) content so it lines up with it.
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// Grows with Dynamic Type so tiles get wider (fewer columns) at large text sizes.
+    @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
 
     private var tileSize: LibraryTileSize {
         LibraryTileSize(rawValue: tileSizeRaw) ?? .medium
@@ -78,6 +78,32 @@ struct LibraryView: View {
 
     private var isFiltering: Bool {
         testamentFilter != .all || groupFilter != .all
+    }
+
+    /// Display name of the active group filter, if any.
+    private var activeGroupName: String? {
+        switch groupFilter {
+        case .all: return nil
+        case .defaultGroup(let name): return name
+        case .custom(let uuid): return customGroups.first(where: { $0.uuid == uuid })?.name
+        }
+    }
+
+    /// Drops a group filter whose group no longer exists (deleted custom
+    /// group, or a default group the newly chosen translation doesn't have).
+    private func resetStaleGroupFilter() {
+        switch groupFilter {
+        case .all: break
+        case .custom(let uuid):
+            if !customGroups.contains(where: { $0.uuid == uuid }) { groupFilter = .all }
+        case .defaultGroup(let name):
+            if !bible.groups(for: selectedTranslation).contains(name) { groupFilter = .all }
+        }
+    }
+
+    private func clearFilters() {
+        testamentFilter = .all
+        groupFilter = .all
     }
 
     private var currentlyReadingKeys: Set<String> {
@@ -147,9 +173,10 @@ struct LibraryView: View {
                     // produce a negative frame height. Cap to maxContentWidth so
                     // wide screens get edge margins instead of stretching.
                     let available = max(0, min(geo.size.width, maxContentWidth) - horizontalPadding * 2)
+                    let targetWidth = tileSize.targetWidth * min(typeScale, 1.8)
                     let columnCount = max(
                         1,
-                        Int((available + spacing) / (tileSize.targetWidth + spacing))
+                        Int((available + spacing) / (targetWidth + spacing))
                     )
                     let tileWidth = max(0, (available - spacing * CGFloat(columnCount - 1)) / CGFloat(columnCount))
                     let tileHeight = tileWidth * tileSize.aspectRatio
@@ -161,19 +188,27 @@ struct LibraryView: View {
 
                     ScrollView {
                         VStack(alignment: .leading, spacing: 20) {
-                            if isPad {
-                                Text("Library")
-                                    .font(.largeTitle.bold())
-                                    .foregroundColor(themeManager.current.textPrimary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-
                             if !currentlyReadingBooks.isEmpty {
                                 sectionHeader("Currently Reading")
                                 bookGrid(currentlyReadingBooks, columns: columns, tileHeight: tileHeight)
 
-                                sectionHeader("All Books")
-                                bookGrid(filteredBooks, columns: columns, tileHeight: tileHeight)
+                                if testamentFilter != .all {
+                                    sectionHeader("All Books")
+                                }
+                            }
+
+                            if testamentFilter == .all {
+                                // Unfiltered: break the long list into the two testaments.
+                                let oldBooks = filteredBooks.filter { isOldTestament($0) }
+                                let newBooks = filteredBooks.filter { isNewTestament($0) }
+                                if !oldBooks.isEmpty {
+                                    sectionHeader("Old Testament")
+                                    bookGrid(oldBooks, columns: columns, tileHeight: tileHeight)
+                                }
+                                if !newBooks.isEmpty {
+                                    sectionHeader("New Testament")
+                                    bookGrid(newBooks, columns: columns, tileHeight: tileHeight)
+                                }
                             } else {
                                 bookGrid(filteredBooks, columns: columns, tileHeight: tileHeight)
                             }
@@ -190,18 +225,27 @@ struct LibraryView: View {
                         if !searchText.isEmpty {
                             ContentUnavailableView.search(text: searchText)
                         } else {
-                            ContentUnavailableView(
-                                "No Books",
-                                systemImage: "book.closed",
-                                description: Text("No books match the current filters.")
-                            )
+                            ContentUnavailableView {
+                                Label("No Books", systemImage: "book.closed")
+                            } description: {
+                                Text("No books match the current filters.")
+                            } actions: {
+                                if isFiltering {
+                                    Button("Clear Filters") { clearFilters() }
+                                }
+                            }
                         }
                     }
                 }
             }
+            // Pinned under the title so the active filters stay visible and removable.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if isFiltering { filterChips }
+            }
             .searchable(text: $searchText, prompt: "Search the library")
-            .navigationTitle(isPad ? "" : "Library")
-            .navigationBarTitleDisplayMode(isPad ? .inline : .automatic)
+            .navigationTitle("Library")
+            .onChange(of: customGroups.map(\.uuid)) { resetStaleGroupFilter() }
+            .onChange(of: selectedTranslation) { resetStaleGroupFilter() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -229,8 +273,7 @@ struct LibraryView: View {
                         }
                         if isFiltering {
                             Button(role: .destructive) {
-                                testamentFilter = .all
-                                groupFilter = .all
+                                clearFilters()
                             } label: {
                                 Label("Clear Filters", systemImage: "xmark.circle")
                             }
@@ -241,6 +284,8 @@ struct LibraryView: View {
                               : "line.3.horizontal.decrease.circle")
                             .foregroundColor(themeManager.current.primary)
                     }
+                    .accessibilityLabel("Filter library")
+                    .accessibilityValue(isFiltering ? "Filters on" : "No filters")
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -255,6 +300,8 @@ struct LibraryView: View {
                         Image(systemName: tileSize.icon)
                             .foregroundColor(themeManager.current.primary)
                     }
+                    .accessibilityLabel("Tile size")
+                    .accessibilityValue(tileSize.label)
                 }
             }
             // Confirm ending a session that already has logged progress.
@@ -279,6 +326,44 @@ struct LibraryView: View {
         Text(title)
             .font(.headline)
             .foregroundColor(themeManager.current.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// One removable chip per active filter.
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                if testamentFilter != .all {
+                    filterChip(testamentFilter.label) { testamentFilter = .all }
+                }
+                if let name = activeGroupName {
+                    filterChip(name) { groupFilter = .all }
+                }
+            }
+            .padding(.horizontal, horizontalPadding)
+        }
+        .background(themeManager.current.background)
+    }
+
+    private func filterChip(_ title: String, remove: @escaping () -> Void) -> some View {
+        Button(action: remove) {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                Image(systemName: "xmark.circle.fill")
+                    .imageScale(.small)
+            }
+            .foregroundColor(themeManager.current.primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(themeManager.current.primary.opacity(0.15)))
+            // Visual chip is compact; the tap area still meets the 44pt minimum.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title) filter")
+        .accessibilityHint("Removes this filter")
     }
 
     private func bookGrid(_ books: [Book], columns: [GridItem], tileHeight: CGFloat) -> some View {
@@ -300,20 +385,24 @@ struct LibraryView: View {
                 size: tileSize,
                 height: tileHeight,
                 isCurrentlyReading: reading,
-                theme: themeManager.current
+                theme: themeManager.current,
+                showsReadingBadge: true
             )
         }
         .buttonStyle(PressableTileStyle())
         .contextMenu {
-            Button {
+            Button(role: reading ? .destructive : nil) {
                 toggleCurrentlyReading(book.canonicalKey)
             } label: {
-                if reading {
-                    Label("Reading", systemImage: "checkmark.circle.fill")
-                } else {
-                    Label("Reading", systemImage: "circle")
-                }
+                Label(
+                    reading ? "Stop Reading" : "Add to Currently Reading",
+                    systemImage: reading ? "xmark.circle" : "plus.circle"
+                )
             }
+        }
+        // The long-press menu isn't reachable with VoiceOver, so offer the same action here.
+        .accessibilityAction(named: reading ? "Stop reading" : "Add to Currently Reading") {
+            toggleCurrentlyReading(book.canonicalKey)
         }
     }
 }
@@ -400,12 +489,28 @@ struct BookTile: View {
     let height: CGFloat
     let isCurrentlyReading: Bool
     let theme: Theme
+    /// Library-only: pins a small bookmark to the corner of books being read.
+    /// (The next-book popup shows the state change with the icon morph instead.)
+    var showsReadingBadge: Bool = false
+
+    /// Scales tile text with Dynamic Type (capped so tiles stay tile-shaped).
+    @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
+    private var scale: CGFloat { min(typeScale, 1.5) }
+
+    init(book: Book, size: LibraryTileSize, height: CGFloat, isCurrentlyReading: Bool, theme: Theme, showsReadingBadge: Bool = false) {
+        self.book = book
+        self.size = size
+        self.height = height
+        self.isCurrentlyReading = isCurrentlyReading
+        self.theme = theme
+        self.showsReadingBadge = showsReadingBadge
+    }
 
     var body: some View {
         VStack(spacing: size.innerSpacing) {
 
             Image(systemName: isCurrentlyReading ? "book.closed.circle" : "book.closed.fill")
-                .font(.system(size: size.iconSize, weight: .medium))
+                .font(.system(size: size.iconSize * scale, weight: .medium))
                 .foregroundColor(theme.primary)
                 // Morphs between the two book symbols when the reading state
                 // changes inside a withAnimation — used by the next-book popup
@@ -413,26 +518,26 @@ struct BookTile: View {
                 .contentTransition(.symbolEffect(.replace))
 
             Text(book.name)
-                .font(.system(size: size.nameFontSize, weight: .semibold, design: .rounded))
+                .font(.system(size: size.nameFontSize * scale, weight: .semibold, design: .rounded))
                 .foregroundColor(theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
 
             Text("\(book.chapters) \(book.chapters == 1 ? "chapter" : "chapters")")
-                .font(.system(size: size.subtitleFontSize, weight: .medium))
+                .font(.system(size: size.subtitleFontSize * scale, weight: .medium))
                 .foregroundColor(theme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity)
-        .frame(height: height)
+        .frame(minHeight: height)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.secondary.opacity(0.18))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
         )
         .overlay(alignment: .top) {
@@ -442,8 +547,21 @@ struct BookTile: View {
                 .frame(width: 28, height: 4)
                 .padding(.top, 8)
         }
+        .overlay(alignment: .topTrailing) {
+            if showsReadingBadge && isCurrentlyReading {
+                Image(systemName: "bookmark.fill")
+                    .font(.system(size: 13 * scale, weight: .semibold))
+                    .foregroundColor(theme.accent)
+                    .padding(.top, 0)
+                    .padding(.trailing, 10)
+            }
+        }
         .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
-        .contentShape(RoundedRectangle(cornerRadius: 16))
+        .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius))
+        // One element for VoiceOver instead of an icon and two text fragments.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(book.name), \(book.chapters) \(book.chapters == 1 ? "chapter" : "chapters")")
+        .accessibilityValue(isCurrentlyReading ? "Currently reading" : "")
     }
 }
 
@@ -452,10 +570,21 @@ struct BookTile: View {
 /// Gives the tiles a subtle, springy press animation so they read as tappable.
 private struct PressableTileStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        PressableTile(configuration: configuration)
+    }
+}
+
+/// Separate view so it can read the Reduce Motion setting; with it on, the
+/// press is shown by dimming alone, with no scaling.
+private struct PressableTile: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.95 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 
@@ -509,8 +638,8 @@ enum LibraryTileSize: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .large:  return "square.grid.2x2"
-        case .medium: return "square.grid.3x2"
+        case .large:  return "square.grid.2x2.fill"
+        case .medium: return "square.grid.3x2.fill"
         case .small:  return "square.grid.4x3.fill"
         }
     }
@@ -550,8 +679,8 @@ enum LibraryTileSize: String, CaseIterable, Identifiable {
     var subtitleFontSize: CGFloat {
         switch self {
         case .large:  return 12
-        case .medium: return 10.5
-        case .small:  return 9
+        case .medium: return 11
+        case .small:  return 10
         }
     }
 

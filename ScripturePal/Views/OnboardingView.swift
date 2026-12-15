@@ -428,11 +428,11 @@ private struct ThemeMockupPreview: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 18)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.background)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 18)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
         )
     }
@@ -456,8 +456,8 @@ private struct MockBookCard: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(theme.secondary.opacity(0.18)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.secondary.opacity(0.9), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius).fill(theme.secondary.opacity(0.18)))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius).stroke(theme.secondary.opacity(0.9), lineWidth: 1))
         .overlay(alignment: .top) {
             // Slim accent cap, same as the real BookTile.
             RoundedRectangle(cornerRadius: 2)
@@ -488,8 +488,8 @@ private struct MockStreakCard: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(theme.secondary.opacity(0.18)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.secondary.opacity(0.9), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius).fill(theme.secondary.opacity(0.18)))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius).stroke(theme.secondary.opacity(0.9), lineWidth: 1))
     }
 }
 

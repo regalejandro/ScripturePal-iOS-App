@@ -188,11 +188,11 @@ struct LoggedReadCard: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.secondary.opacity(0.15))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
         )
         .sheet(isPresented: $showingDatePicker) {
@@ -300,11 +300,11 @@ struct LoggedCompletionCard: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.primary.opacity(0.12))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .stroke(theme.primary.opacity(0.5), lineWidth: 1)
         )
     }
