@@ -208,12 +208,17 @@ struct HistoricalStatsView: View {
             Text("Reading Log")
                 .font(.headline)
                 .foregroundColor(themeManager.current.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             ReadingLogView(
                 records: records,
                 completions: completions,
                 bookName: bookName,
-                theme: themeManager.current
+                theme: themeManager.current,
+                allowsBookFilter: true,
+                bookFor: { key in
+                    bible.books(for: selectedTranslation).first { $0.canonicalKey == key }
+                }
             )
         }
     }

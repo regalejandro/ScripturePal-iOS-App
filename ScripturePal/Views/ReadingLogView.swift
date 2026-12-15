@@ -41,14 +41,43 @@ struct ReadingLogView: View {
     let theme: Theme
     /// Number of most-recent logged dates shown before "Show All".
     var defaultDayCount: Int = 7
+    /// False when the log is already scoped to one book, where repeating the
+    /// book's name on every row would only add noise.
+    var showsBookName: Bool = true
+    /// Shown when there's nothing logged at all.
+    var emptyMessage: String = "No reads logged yet."
+    /// Adds a "filter by book" menu (for the all-books log).
+    var allowsBookFilter: Bool = false
+    /// When set, tapping a row opens that book.
+    var bookFor: ((String) -> Book?)? = nil
 
     @State private var showAll = false
+    /// canonicalKey of the book the log is narrowed to, if any.
+    @State private var filterKey: String?
+
+    // MARK: Filtered data
+
+    private var visibleRecords: [ReadingRecord] {
+        guard let filterKey else { return records }
+        return records.filter { $0.canonicalKey == filterKey }
+    }
+
+    private var visibleCompletions: [BookCompletion] {
+        guard let filterKey else { return completions }
+        return completions.filter { $0.canonicalKey == filterKey }
+    }
+
+    /// Books that appear in the log, by display name, for the filter menu.
+    private var filterableKeys: [String] {
+        Set(records.map(\.canonicalKey)).union(completions.map(\.canonicalKey))
+            .sorted { bookName($0) < bookName($1) }
+    }
 
     /// Logged entries grouped by calendar day, newest day first and newest
     /// entry first within each day.
     private var entriesByDay: [(day: Date, entries: [LogEntry])] {
         let cal = Calendar.current
-        let entries: [LogEntry] = records.map(LogEntry.chapter) + completions.map(LogEntry.completion)
+        let entries: [LogEntry] = visibleRecords.map(LogEntry.chapter) + visibleCompletions.map(LogEntry.completion)
         let groups = Dictionary(grouping: entries) { cal.startOfDay(for: $0.date) }
         return groups
             .map { (day: $0.key, entries: $0.value.sorted { $0.date > $1.date }) }
@@ -56,27 +85,86 @@ struct ReadingLogView: View {
     }
 
     private var earliestDate: Date? {
-        records.map(\.date).min()
+        visibleRecords.map(\.date).min()
     }
 
+    private func dayTitle(_ day: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDateInToday(day) { return "Today" }
+        if cal.isDateInYesterday(day) { return "Yesterday" }
+        return day.formatted(date: .long, time: .omitted)
+    }
+
+    // MARK: Header (total, and the optional book filter)
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(visibleRecords.count) \(visibleRecords.count == 1 ? "read" : "reads") logged")
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(theme.textPrimary)
+                if let earliest = earliestDate {
+                    Text("Since \(earliest.formatted(date: .long, time: .omitted))")
+                        .font(.caption)
+                        .foregroundColor(theme.textSecondary)
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            if allowsBookFilter && filterableKeys.count > 1 {
+                Menu {
+                    Picker("Book", selection: $filterKey) {
+                        Text("All Books").tag(String?.none)
+                        ForEach(filterableKeys, id: \.self) { key in
+                            Text(bookName(key)).tag(String?.some(key))
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: filterKey == nil
+                              ? "line.3.horizontal.decrease.circle"
+                              : "line.3.horizontal.decrease.circle.fill")
+                        Text(filterKey.map(bookName) ?? "All Books")
+                            .lineLimit(1)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(theme.primary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Filter by book")
+                .accessibilityValue(filterKey.map(bookName) ?? "All Books")
+            }
+        }
+    }
+
+    /// Opens a book from a row, when the caller supplied a way to find it.
+    private func book(for key: String) -> Book? { bookFor?(key) }
+
     var body: some View {
-        if entriesByDay.isEmpty {
-            Text("No reading history yet.")
+        if records.isEmpty && completions.isEmpty {
+            Text(emptyMessage)
                 .font(.subheadline)
                 .foregroundColor(theme.textSecondary)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 8)
         } else {
             let allDays = entriesByDay
             let visibleDays = showAll ? allDays : Array(allDays.prefix(defaultDayCount))
 
-            VStack(alignment: .leading, spacing: 16) {
+            // Lazy, so a long history doesn't build every card up front.
+            LazyVStack(alignment: .leading, spacing: 16) {
+
+                header
 
                 ForEach(visibleDays, id: \.day) { group in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(group.day.formatted(date: .long, time: .omitted))
+                        Text(dayTitle(group.day))
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(theme.textSecondary)
+                            .accessibilityAddTraits(.isHeader)
 
                         ForEach(group.entries) { entry in
                             switch entry {
@@ -84,13 +172,17 @@ struct ReadingLogView: View {
                                 LoggedReadCard(
                                     record: record,
                                     bookName: bookName(record.canonicalKey),
-                                    theme: theme
+                                    theme: theme,
+                                    showsBookName: showsBookName,
+                                    book: book(for: record.canonicalKey)
                                 )
                             case .completion(let event):
                                 LoggedCompletionCard(
                                     completion: event,
                                     bookName: bookName(event.canonicalKey),
-                                    theme: theme
+                                    theme: theme,
+                                    showsBookName: showsBookName,
+                                    book: book(for: event.canonicalKey)
                                 )
                             }
                         }
@@ -104,29 +196,58 @@ struct ReadingLogView: View {
                             showAll.toggle()
                         }
                     } label: {
-                        Text(showAll ? "Show Less" : "Show All")
+                        Text(showAll ? "Show Less" : "Show all \(allDays.count) days")
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(theme.primary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                 }
-
-                // Lifetime total + earliest date.
-                VStack(spacing: 4) {
-                    Text("\(records.count) Logged \(records.count == 1 ? "Chapter" : "Chapters")")
-                        .font(.title3.weight(.bold))
-                        .foregroundColor(theme.textPrimary)
-
-                    if let earliest = earliestDate {
-                        Text("Since \(earliest.formatted(date: .long, time: .omitted))")
-                            .font(.caption)
-                            .foregroundColor(theme.textSecondary)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
             }
+        }
+    }
+}
+
+// MARK: - Row pieces shared by both card types
+
+/// The row's "more" button. A standard ellipsis (not a pencil) because the
+/// menu holds destructive actions too, and a full 44pt target.
+private struct RowMenuLabel: View {
+    let theme: Theme
+
+    var body: some View {
+        Image(systemName: "ellipsis.circle")
+            .font(.title3)
+            .foregroundColor(theme.primary)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Wraps a row's leading content in a link to its book when there is one.
+private struct RowLeading<Content: View>: View {
+    let book: Book?
+    let theme: Theme
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if let book {
+            NavigationLink {
+                BookDetailView(book: book)
+            } label: {
+                HStack(spacing: 8) {
+                    content
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(theme.textSecondary.opacity(0.7))
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -142,26 +263,44 @@ struct LoggedReadCard: View {
     let record: ReadingRecord
     let bookName: String
     let theme: Theme
+    /// False in a single book's log, where the chapter alone is the title.
+    var showsBookName: Bool = true
+    /// The book to open when the row is tapped, if any.
+    var book: Book? = nil
 
     @State private var showingDatePicker = false
     @State private var pickedDate = Date()
+    @State private var showingDeleteConfirmation = false
+
+    private var title: String {
+        showsBookName ? "\(bookName) \(record.chapter)" : "Chapter \(record.chapter)"
+    }
+
+    /// Whether deleting this read would also take back a finished book.
+    private var revokesCompletion: Bool {
+        completions.contains { $0.contributingRecordIDs.contains(record.id) }
+    }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "book.closed.fill")
-                .font(.subheadline)
-                .foregroundColor(theme.primary)
+        HStack(spacing: 0) {
+            RowLeading(book: book, theme: theme) {
+                HStack(spacing: 12) {
+                    Image(systemName: "book.closed.fill")
+                        .font(.subheadline)
+                        .foregroundColor(theme.primary)
+                        .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(bookName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(theme.textPrimary)
-                Text("Chapter \(record.chapter)")
-                    .font(.caption)
-                    .foregroundColor(theme.textSecondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(theme.textPrimary)
+                        Text(record.date.formatted(date: .omitted, time: .shortened))
+                            .font(.caption)
+                            .foregroundColor(theme.textSecondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
             }
-
-            Spacer(minLength: 0)
 
             // Edit / delete menu.
             Menu {
@@ -169,24 +308,22 @@ struct LoggedReadCard: View {
                     pickedDate = record.date
                     showingDatePicker = true
                 } label: {
-                    Label("Edit Date", systemImage: "calendar")
+                    Label("Edit Date and Time", systemImage: "calendar")
                 }
 
                 Button(role: .destructive) {
-                    deleteRecord()
+                    showingDeleteConfirmation = true
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }
             } label: {
-                Image(systemName: "pencil")
-                    .font(.subheadline)
-                    .foregroundColor(theme.primary)
-                    .padding(8)
-                    .contentShape(Rectangle())
+                RowMenuLabel(theme: theme)
             }
+            .accessibilityLabel("Actions for \(bookName) chapter \(record.chapter)")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
+        .padding(.vertical, 2)
         .background(
             RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.secondary.opacity(0.15))
@@ -197,6 +334,18 @@ struct LoggedReadCard: View {
         )
         .sheet(isPresented: $showingDatePicker) {
             datePickerSheet
+        }
+        .confirmationDialog(
+            "Delete \(bookName) \(record.chapter)?",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) { deleteRecord() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text(revokesCompletion
+                 ? "This read counts toward finishing \(bookName). Deleting it also removes that completion."
+                 : "This removes the read from your log.")
         }
     }
 
@@ -220,18 +369,17 @@ struct LoggedReadCard: View {
 
     private var datePickerSheet: some View {
         NavigationStack {
-            VStack {
+            // Scrolls, since the date-and-time picker is taller than a half sheet.
+            ScrollView {
                 DatePicker(
-                    "Reading Date",
+                    "Reading Date and Time",
                     selection: $pickedDate,
                     in: ...Date(),
-                    displayedComponents: .date
+                    displayedComponents: [.date, .hourAndMinute]
                 )
                 .datePickerStyle(.graphical)
                 .tint(theme.primary)
                 .padding()
-
-                Spacer()
             }
             .background(theme.background.ignoresSafeArea())
             .navigationTitle("\(bookName) \(record.chapter)")
@@ -265,40 +413,50 @@ struct LoggedCompletionCard: View {
     let completion: BookCompletion
     let bookName: String
     let theme: Theme
+    var showsBookName: Bool = true
+    var book: Book? = nil
+
+    @State private var showingDeleteConfirmation = false
+
+    private var title: String {
+        showsBookName ? "Finished \(bookName)" : "Finished reading"
+    }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.subheadline)
-                .foregroundColor(theme.primary)
+        HStack(spacing: 0) {
+            RowLeading(book: book, theme: theme) {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.subheadline)
+                        .foregroundColor(theme.primary)
+                        .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(bookName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(theme.textPrimary)
-                Text("Finished reading")
-                    .font(.caption)
-                    .foregroundColor(theme.textSecondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(theme.textPrimary)
+                        Text(completion.completedAt.formatted(date: .omitted, time: .shortened))
+                            .font(.caption)
+                            .foregroundColor(theme.textSecondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
             }
-
-            Spacer(minLength: 0)
 
             Menu {
                 Button(role: .destructive) {
-                    deleteCompletion()
+                    showingDeleteConfirmation = true
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }
             } label: {
-                Image(systemName: "pencil")
-                    .font(.subheadline)
-                    .foregroundColor(theme.primary)
-                    .padding(8)
-                    .contentShape(Rectangle())
+                RowMenuLabel(theme: theme)
             }
+            .accessibilityLabel("Actions for finishing \(bookName)")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
+        .padding(.vertical, 2)
         .background(
             RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.primary.opacity(0.12))
@@ -307,6 +465,16 @@ struct LoggedCompletionCard: View {
             RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .stroke(theme.primary.opacity(0.5), lineWidth: 1)
         )
+        .confirmationDialog(
+            "Remove this completion?",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) { deleteCompletion() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("\(bookName) will no longer count as read cover to cover. The chapters you logged stay in your log.")
+        }
     }
 
     /// Revoking a completion directly means the active session (if this is

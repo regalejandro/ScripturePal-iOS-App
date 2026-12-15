@@ -443,7 +443,7 @@ struct BookDetailView: View {
     private func showLogToast(for record: ReadingRecord, chapter: Int, date: Date) {
         let when = Calendar.current.isDateInToday(date)
             ? ""
-            : " for \(date.formatted(date: .abbreviated, time: .omitted))"
+            : " for \(date.formatted(date: .abbreviated, time: .shortened))"
         let message = "Logged \(book.name) \(chapter)\(when)"
         toast = LogToast(message: message, record: record)
         AccessibilityNotification.Announcement(message).post()
@@ -536,21 +536,20 @@ struct BookDetailView: View {
 
     private var datePickerSheet: some View {
         NavigationStack {
-            VStack {
+            // Scrolls, since the date-and-time picker is taller than a half sheet.
+            ScrollView {
                 DatePicker(
-                    "Reading Date",
+                    "Reading Date and Time",
                     selection: $pickedDate,
                     in: ...Date(),
-                    displayedComponents: .date
+                    displayedComponents: [.date, .hourAndMinute]
                 )
                 .datePickerStyle(.graphical)
                 .tint(theme.primary)
                 .padding()
-
-                Spacer()
             }
             .background(theme.background.ignoresSafeArea())
-            .navigationTitle(selectedChapter.map { "\(book.name) \($0)" } ?? "Pick a Date")
+            .navigationTitle(selectedChapter.map { "\(book.name) \($0)" } ?? "Pick a Date and Time")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -970,7 +969,9 @@ private struct BookReadingLog: View {
             records: records,
             completions: completions,
             bookName: { _ in book.name },
-            theme: theme
+            theme: theme,
+            showsBookName: false,
+            emptyMessage: "No chapters logged yet. Tap a chapter above to log one."
         )
     }
 }
