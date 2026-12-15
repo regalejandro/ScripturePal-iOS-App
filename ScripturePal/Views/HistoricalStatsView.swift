@@ -17,9 +17,6 @@ struct HistoricalStatsView: View {
     @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
     @StateObject private var bible = BibleManager()
 
-    /// iPad shows the title inside the (margined) content so it lines up with it.
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-
     // MARK: - All-time computed stats
 
     private var totalChaptersInTranslation: Int {
@@ -231,13 +228,6 @@ struct HistoricalStatsView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
 
-                    if isPad {
-                        Text("Reading History")
-                            .font(.largeTitle.bold())
-                            .foregroundColor(themeManager.current.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
                     // ── All-time card ────────────────────────────────────────
                     AllTimeStatsCard(
                         totalReads: totalReadsAllTime,
@@ -252,16 +242,13 @@ struct HistoricalStatsView: View {
                         readsByYear: readsByYear,
                         oldTestament: testamentProgress.old,
                         newTestament: testamentProgress.new,
+                        translationName: selectedTranslation,
                         theme: themeManager.current
                     )
 
                     // ── Per-year cards ───────────────────────────────────────
                     if activeYears.isEmpty {
-                        Text("No reading history yet.")
-                            .font(.subheadline)
-                            .foregroundColor(themeManager.current.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.top, 32)
+                        StatsEmptyCard(theme: themeManager.current)
                     } else {
                         ForEach(activeYears, id: \.self) { year in
                             YearStatsCard(
@@ -275,7 +262,10 @@ struct HistoricalStatsView: View {
                                 readsByMonth: readsByMonth(for: year),
                                 oldTestament: testamentProgress(for: year).old,
                                 newTestament: testamentProgress(for: year).new,
-                                theme: themeManager.current
+                                translationName: selectedTranslation,
+                                theme: themeManager.current,
+                                // The all-time card above already shows the hint.
+                                showsChartHint: false
                             )
                         }
 
@@ -288,8 +278,8 @@ struct HistoricalStatsView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle(isPad ? "" : "Reading History")
-        .navigationBarTitleDisplayMode(isPad ? .inline : .large)
+        .navigationTitle("Reading History")
+        .navigationBarTitleDisplayMode(.large)
     }
 }
 

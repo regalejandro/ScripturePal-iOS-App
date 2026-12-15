@@ -8,6 +8,163 @@
 import SwiftUI
 import UIKit
 
+// MARK: - Heat colors
+
+/// One scale for every "how many times was this read" square (the 40-day grid,
+/// the per-book grid, and the legend), so they always agree. Level 0 is unread;
+/// levels 1–5 step up in strength, with a clear jump between 0 and 1.
+enum Heat {
+    static func color(level: Int, theme: Theme) -> Color {
+        switch level {
+        case ...0: return theme.secondary.opacity(0.25)
+        case 1:    return theme.accent.opacity(0.40)
+        case 2:    return theme.accent.opacity(0.55)
+        case 3:    return theme.accent.opacity(0.70)
+        case 4:    return theme.accent.opacity(0.85)
+        default:   return theme.accent
+        }
+    }
+}
+
+/// "Less ▢ ▢ ▢ ▢ ▢ ▢ More" key for the heatmaps. Decorative for VoiceOver,
+/// which gets its information from the text summaries instead.
+struct HeatLegend: View {
+    let theme: Theme
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Less")
+                .font(.caption2)
+                .foregroundColor(theme.textSecondary)
+            ForEach(0...5, id: \.self) { level in
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Heat.color(level: level, theme: theme))
+                    .frame(width: 10, height: 10)
+            }
+            Text("More")
+                .font(.caption2)
+                .foregroundColor(theme.textSecondary)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Empty state
+
+/// Shown on a brand-new install, before anything has been logged.
+struct StatsEmptyCard: View {
+    let theme: Theme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "chart.bar.xaxis")
+                .font(.title2)
+                .foregroundColor(theme.primary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("No reads yet")
+                    .font(.headline)
+                    .foregroundColor(theme.textPrimary)
+                Text("Mark a chapter as read on the Select tab, and your streaks and progress will appear here.")
+                    .font(.subheadline)
+                    .foregroundColor(theme.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .statsCardStyle(theme: theme)
+    }
+}
+
+// MARK: - Shared pieces of the Year / All-Time cards
+
+/// The four headline numbers. Sits in one row when it fits and drops to a 2×2
+/// grid when large text sizes make a single row too tight.
+private struct KeyNumbersRow: View {
+    let totalReads: Int
+    let uniqueChapters: Int
+    let totalChapters: Int
+    let booksCompleted: Int
+    let progressFraction: Double
+    let theme: Theme
+
+    private var items: [(value: String, label: String)] {
+        [
+            (totalReads.formatted(), "Reads Logged"),
+            ("\(uniqueChapters.formatted()) / \(totalChapters.formatted())", "Chapters Read"),
+            (booksCompleted.formatted(), "Books Finished"),
+            (String(format: "%.1f%%", progressFraction * 100), "Progress")
+        ]
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                ForEach(items.indices, id: \.self) { i in
+                    if i > 0 { Divider().frame(height: 36) }
+                    StatPill(value: items[i].value, label: items[i].label, theme: theme)
+                }
+            }
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ForEach(items.indices, id: \.self) { i in
+                    StatPill(value: items[i].value, label: items[i].label, theme: theme)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Thin track-and-fill bar. Purely visual: the number it shows is always
+/// spoken by the text next to it, so VoiceOver skips the bar itself.
+private struct StatsProgressBar: View {
+    let fraction: Double
+    let theme: Theme
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(theme.secondary.opacity(0.3))
+                    .frame(height: 8)
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(theme.accent)
+                    .frame(width: geo.size.width * min(max(fraction, 0), 1), height: 8)
+                    .animation(.easeOut(duration: 0.6), value: fraction)
+            }
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct TestamentProgressBlock: View {
+    let oldTestament: (read: Int, total: Int)
+    let newTestament: (read: Int, total: Int)
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TestamentProgressRow(label: "Old Testament", read: oldTestament.read, total: oldTestament.total, theme: theme)
+            TestamentProgressRow(label: "New Testament", read: newTestament.read, total: newTestament.total, theme: theme)
+        }
+    }
+}
+
+private struct ChartHint: View {
+    let theme: Theme
+
+    var body: some View {
+        Text("Press and hold a month for details")
+            .font(.caption2)
+            .foregroundColor(theme.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .center)
+            // The press-and-hold gesture isn't available to VoiceOver, which
+            // gets the chart's spoken summary instead.
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - YearStatsCard
 
 struct YearStatsCard: View {
@@ -22,7 +179,11 @@ struct YearStatsCard: View {
     let readsByMonth: [Int: Int]
     let oldTestament: (read: Int, total: Int)
     let newTestament: (read: Int, total: Int)
+    /// Name of the translation the totals are counted against.
+    let translationName: String
     let theme: Theme
+    /// The "press and hold" hint only needs to appear once on a long page.
+    var showsChartHint: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -30,40 +191,23 @@ struct YearStatsCard: View {
             Text("\(String(year)) Reading")
                 .font(.headline)
                 .foregroundColor(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
-            // ── Key numbers ──────────────────────────────────────────────────
-            HStack(spacing: 0) {
-                StatPill(value: "\(totalReads)",
-                         label: "Reads Logged",
-                         theme: theme)
-                Divider().frame(height: 36)
-                StatPill(value: "\(uniqueChapters) / \(totalChapters)",
-                         label: "Chapters",
-                         theme: theme)
-                Divider().frame(height: 36)
-                StatPill(value: "\(booksCompleted)",
-                         label: "Books Read",
-                         theme: theme)
-                Divider().frame(height: 36)
-                StatPill(value: String(format: "%.1f%%", progressFraction * 100),
-                         label: "Coverage",
-                         theme: theme)
-            }
-            .frame(maxWidth: .infinity)
+            KeyNumbersRow(
+                totalReads: totalReads,
+                uniqueChapters: uniqueChapters,
+                totalChapters: totalChapters,
+                booksCompleted: booksCompleted,
+                progressFraction: progressFraction,
+                theme: theme
+            )
 
-            // ── Progress bar ─────────────────────────────────────────────────
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(theme.secondary.opacity(0.3))
-                        .frame(height: 8)
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(theme.accent)
-                        .frame(width: geo.size.width * progressFraction, height: 8)
-                        .animation(.easeOut(duration: 0.6), value: progressFraction)
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                StatsProgressBar(fraction: progressFraction, theme: theme)
+                Text("Unique chapters read, out of \(totalChapters.formatted()) in \(translationName)")
+                    .font(.caption2)
+                    .foregroundColor(theme.textSecondary)
             }
-            .frame(height: 8)
 
             // ── Best month ───────────────────────────────────────────────────
             if let best = bestMonth {
@@ -71,6 +215,7 @@ struct YearStatsCard: View {
                     Image(systemName: "star.fill")
                         .font(.caption2)
                         .foregroundColor(theme.primary)
+                        .accessibilityHidden(true)
                     Text("Best month: \(best.name) · \(best.count) chapter\(best.count == 1 ? "" : "s")")
                         .font(.caption)
                         .foregroundColor(theme.textSecondary)
@@ -81,24 +226,11 @@ struct YearStatsCard: View {
 
             // ── Monthly bar chart ────────────────────────────────────────────
             MonthlyBarChart(readsByMonth: readsByMonth, theme: theme)
+            if showsChartHint { ChartHint(theme: theme) }
 
             Divider()
 
-            // ── Testament progress ───────────────────────────────────────────
-            VStack(alignment: .leading, spacing: 12) {
-                TestamentProgressRow(
-                    label: "Old Testament",
-                    read: oldTestament.read,
-                    total: oldTestament.total,
-                    theme: theme
-                )
-                TestamentProgressRow(
-                    label: "New Testament",
-                    read: newTestament.read,
-                    total: newTestament.total,
-                    theme: theme
-                )
-            }
+            TestamentProgressBlock(oldTestament: oldTestament, newTestament: newTestament, theme: theme)
         }
         .statsCardStyle(theme: theme)
     }
@@ -120,7 +252,10 @@ struct AllTimeStatsCard: View {
     let readsByYear: [Int: Int]
     let oldTestament: (read: Int, total: Int)
     let newTestament: (read: Int, total: Int)
+    /// Name of the translation the totals are counted against.
+    let translationName: String
     let theme: Theme
+    var showsChartHint: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -128,40 +263,23 @@ struct AllTimeStatsCard: View {
             Text("All-Time Reading")
                 .font(.headline)
                 .foregroundColor(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
-            // ── Key numbers ──────────────────────────────────────────────────
-            HStack(spacing: 0) {
-                StatPill(value: "\(totalReads)",
-                         label: "Reads Logged",
-                         theme: theme)
-                Divider().frame(height: 36)
-                StatPill(value: "\(uniqueChapters) / \(totalChapters)",
-                         label: "Chapters",
-                         theme: theme)
-                Divider().frame(height: 36)
-                StatPill(value: "\(booksCompleted)",
-                         label: "Books Read",
-                         theme: theme)
-                Divider().frame(height: 36)
-                StatPill(value: String(format: "%.1f%%", progressFraction * 100),
-                         label: "Coverage",
-                         theme: theme)
-            }
-            .frame(maxWidth: .infinity)
+            KeyNumbersRow(
+                totalReads: totalReads,
+                uniqueChapters: uniqueChapters,
+                totalChapters: totalChapters,
+                booksCompleted: booksCompleted,
+                progressFraction: progressFraction,
+                theme: theme
+            )
 
-            // ── Progress bar ─────────────────────────────────────────────────
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(theme.secondary.opacity(0.3))
-                        .frame(height: 8)
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(theme.accent)
-                        .frame(width: geo.size.width * progressFraction, height: 8)
-                        .animation(.easeOut(duration: 0.6), value: progressFraction)
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                StatsProgressBar(fraction: progressFraction, theme: theme)
+                Text("Unique chapters read, out of \(totalChapters.formatted()) in \(translationName)")
+                    .font(.caption2)
+                    .foregroundColor(theme.textSecondary)
             }
-            .frame(height: 8)
 
             // ── Highlights ───────────────────────────────────────────────────
             VStack(alignment: .leading, spacing: 6) {
@@ -198,25 +316,12 @@ struct AllTimeStatsCard: View {
 
                 // ── Year-over-year chart ─────────────────────────────────────
                 YearlyBarChart(readsByYear: readsByYear, theme: theme)
+                if showsChartHint { ChartHint(theme: theme) }
             }
 
             Divider()
 
-            // ── Testament progress ───────────────────────────────────────────
-            VStack(alignment: .leading, spacing: 12) {
-                TestamentProgressRow(
-                    label: "Old Testament",
-                    read: oldTestament.read,
-                    total: oldTestament.total,
-                    theme: theme
-                )
-                TestamentProgressRow(
-                    label: "New Testament",
-                    read: newTestament.read,
-                    total: newTestament.total,
-                    theme: theme
-                )
-            }
+            TestamentProgressBlock(oldTestament: oldTestament, newTestament: newTestament, theme: theme)
         }
         .statsCardStyle(theme: theme)
     }
@@ -232,6 +337,7 @@ private struct TestamentProgressRow: View {
     let theme: Theme
 
     private var fraction: Double { total > 0 ? Double(read) / Double(total) : 0 }
+    private var percent: String { String(format: "%.0f", fraction * 100) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -240,24 +346,16 @@ private struct TestamentProgressRow: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundColor(theme.textPrimary)
                 Spacer()
-                Text("\(read) / \(total) · \(String(format: "%.0f", fraction * 100))%")
+                Text("\(read.formatted()) / \(total.formatted()) · \(percent)%")
                     .font(.caption)
                     .foregroundColor(theme.textSecondary)
             }
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(theme.secondary.opacity(0.3))
-                        .frame(height: 8)
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(theme.accent)
-                        .frame(width: geo.size.width * fraction, height: 8)
-                        .animation(.easeOut(duration: 0.6), value: fraction)
-                }
-            }
-            .frame(height: 8)
+            StatsProgressBar(fraction: fraction, theme: theme)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue("\(read) of \(total) chapters, \(percent) percent")
     }
 }
 
@@ -273,11 +371,18 @@ struct StatPill: View {
             Text(value)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(label)
                 .font(.caption2)
                 .foregroundColor(theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 }
 
@@ -289,10 +394,11 @@ struct HighlightRow: View {
     let theme: Theme
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
             Image(systemName: icon)
                 .font(.caption2)
                 .foregroundColor(theme.primary)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.caption)
                 .foregroundColor(theme.textSecondary)
@@ -311,8 +417,16 @@ struct MonthlyBarChart: View {
     private let monthNames = ["January","February","March","April","May","June",
                               "July","August","September","October","November","December"]
     private let maxBarHeight: CGFloat = 40
+    /// Room for the month letters below the bars; grows with Dynamic Type.
+    @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 16
 
     private var maxCount: Int { readsByMonth.values.max() ?? 1 }
+    private var chartHeight: CGFloat { maxBarHeight + labelHeight }
+
+    /// Spoken equivalent of the chart, since its bars can't be read by VoiceOver.
+    private var summary: String {
+        (1...12).map { "\(monthNames[$0 - 1]) \(readsByMonth[$0] ?? 0)" }.joined(separator: ", ")
+    }
 
     /// Index (0...11) of the bar the user is currently pressing, if any.
     @State private var activeIndex: Int?
@@ -338,13 +452,13 @@ struct MonthlyBarChart: View {
                             )
                             .animation(.easeOut(duration: 0.4), value: count)
                         Text(monthAbbrevs[month - 1])
-                            .font(.system(size: 8))
+                            .font(.caption2)
                             .foregroundColor(isActive ? theme.accent : theme.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
-            .frame(height: maxBarHeight + 16, alignment: .bottom)
+            .frame(height: chartHeight, alignment: .bottom)
             // Tooltip floating above the active bar.
             .overlay(alignment: .topLeading) {
                 if let idx = activeIndex {
@@ -359,7 +473,10 @@ struct MonthlyBarChart: View {
             .contentShape(Rectangle())
             .barInspect(count: 12) { activeIndex = $0 }
         }
-        .frame(height: maxBarHeight + 16)
+        .frame(height: chartHeight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Reads by month")
+        .accessibilityValue(summary)
     }
 }
 
@@ -371,9 +488,15 @@ struct YearlyBarChart: View {
     let theme: Theme
 
     private let maxBarHeight: CGFloat = 40
+    @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 16
 
     private var sortedYears: [Int] { readsByYear.keys.sorted() }
     private var maxCount: Int { readsByYear.values.max() ?? 1 }
+    private var chartHeight: CGFloat { maxBarHeight + labelHeight }
+
+    private var summary: String {
+        sortedYears.map { "\($0) \(readsByYear[$0] ?? 0)" }.joined(separator: ", ")
+    }
 
     /// Index into `sortedYears` of the bar the user is currently pressing, if any.
     @State private var activeIndex: Int?
@@ -398,13 +521,13 @@ struct YearlyBarChart: View {
                             )
                             .animation(.easeOut(duration: 0.4), value: count)
                         Text(String(year).suffix(2).description) // e.g. "26"
-                            .font(.system(size: 8))
+                            .font(.caption2)
                             .foregroundColor(isActive ? theme.accent : theme.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
-            .frame(height: maxBarHeight + 16, alignment: .bottom)
+            .frame(height: chartHeight, alignment: .bottom)
             .overlay(alignment: .topLeading) {
                 if let idx = activeIndex, idx < years.count {
                     BarTooltip(title: String(years[idx]),
@@ -418,7 +541,10 @@ struct YearlyBarChart: View {
             .contentShape(Rectangle())
             .barInspect(count: years.count) { activeIndex = $0 }
         }
-        .frame(height: maxBarHeight + 16)
+        .frame(height: chartHeight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Reads by year")
+        .accessibilityValue(summary)
     }
 }
 
@@ -544,7 +670,8 @@ private extension View {
 
 // MARK: - BarTooltip
 
-/// Cute little callout bubble shown above a bar while the user presses it.
+/// Little callout bubble shown above a bar while the user presses it: the
+/// count on top, then which month or year it belongs to.
 private struct BarTooltip: View {
     let title: String
     let count: Int
@@ -552,11 +679,11 @@ private struct BarTooltip: View {
 
     var body: some View {
         VStack(spacing: 1) {
-            Text("\(count)")
+            Text("\(count) \(count == 1 ? "read" : "reads")")
                 .font(.caption.weight(.bold))
                 .foregroundColor(theme.textPrimary)
-            Text("\(title) · Read\(count == 1 ? "" : "s")")
-                .font(.system(size: 8))
+            Text(title)
+                .font(.caption2)
                 .foregroundColor(theme.textSecondary)
         }
         .padding(.horizontal, 8)
@@ -585,6 +712,8 @@ struct BookGridRow: View {
     let squareSize: CGFloat
     let gap: CGFloat
     let theme: Theme
+    /// Shows a chevron after the name when the row opens the book.
+    var showsChevron: Bool = false
 
     private var rows: [[Int]] {
         let chapters = Array(1...max(1, book.chapters))
@@ -593,35 +722,40 @@ struct BookGridRow: View {
         }
     }
 
-    private func squareColor(for chapter: Int) -> Color {
-        switch chapterCounts[chapter] ?? 0 {
-        case 0:   return theme.secondary.opacity(0.25)
-        case 1:   return theme.accent.opacity(0.35)
-        case 2:   return theme.accent.opacity(0.50)
-        case 3:   return theme.accent.opacity(0.70)
-        case 4:   return theme.accent.opacity(0.85)
-        default:  return theme.accent.opacity(1.0)
-        }
+    private var chaptersRead: Int {
+        chapterCounts.filter { $0.value > 0 && $0.key <= book.chapters }.count
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(book.name)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(theme.textSecondary)
+            HStack(spacing: 4) {
+                Text(book.name)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(theme.textSecondary)
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(theme.textSecondary.opacity(0.7))
+                }
+            }
 
             VStack(alignment: .leading, spacing: gap) {
                 ForEach(rows.indices, id: \.self) { rowIndex in
                     HStack(spacing: gap) {
                         ForEach(rows[rowIndex], id: \.self) { chapter in
                             RoundedRectangle(cornerRadius: 2)
-                                .fill(squareColor(for: chapter))
+                                .fill(Heat.color(level: chapterCounts[chapter] ?? 0, theme: theme))
                                 .frame(width: squareSize, height: squareSize)
                         }
                     }
                 }
             }
+            .accessibilityHidden(true)
         }
+        // One spoken summary instead of one silent square per chapter.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(book.name)
+        .accessibilityValue("\(chaptersRead) of \(book.chapters) chapters read")
     }
 }
 
@@ -634,80 +768,127 @@ struct StreakCard: View {
     let bestStreak: Int
     let bestStreakStart: Date?
     let bestStreakEnd: Date?
+    /// Whether at least one chapter has been logged today.
+    let readToday: Bool
     let theme: Theme
+
+    /// A streak is still alive (it counts from yesterday) but today hasn't
+    /// been read yet, so it ends tonight unless the user reads.
+    private var isAtRisk: Bool { currentStreak > 0 && !readToday }
 
     private func formatted(_ date: Date) -> String {
         date.formatted(date: .long, time: .omitted)
     }
 
+    private var currentCaption: String {
+        if currentStreak > 0, let start = currentStreakStart { return "Since \(formatted(start))" }
+        return "Read a chapter today to start a streak"
+    }
+
+    private var bestCaption: String? {
+        guard bestStreak > 0, let start = bestStreakStart, let end = bestStreakEnd else { return nil }
+        return start == end ? formatted(start) : "\(formatted(start)) – \(formatted(end))"
+    }
+
     var body: some View {
         // Top-aligned so the two sides stay row-for-row level no matter how
-        // many lines each date caption wraps to. Centering here would push the
+        // many lines each caption wraps to. Centering here would push the
         // shorter column down by half the height difference.
-        HStack(alignment: .top, spacing: 0) {
+        VStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 0) {
 
-            // ── Current streak ───────────────────────────────────────────────
-            VStack(spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: "flame.fill")
-                        .font(.title2)
-                        .foregroundColor(currentStreak > 0 ? theme.primary : theme.secondary.opacity(0.5))
-                    Text("\(currentStreak)")
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
-                        .foregroundColor(currentStreak > 0 ? theme.textPrimary : theme.secondary.opacity(0.5))
-                }
-                Text("Current Streak")
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(theme.textSecondary)
-                Text(currentStreak == 1 ? "day" : "days")
-                    .font(.caption2)
-                    .foregroundColor(theme.textSecondary.opacity(0.7))
+                StreakSide(
+                    // Outlined flame = not secured for today yet.
+                    icon: isAtRisk ? "flame" : "flame.fill",
+                    days: currentStreak,
+                    title: "Current Streak",
+                    caption: currentCaption,
+                    isActive: currentStreak > 0,
+                    theme: theme
+                )
 
-                if currentStreak > 0, let start = currentStreakStart {
-                    Text("Since \(formatted(start))")
-                        .font(.caption2)
-                        .foregroundColor(theme.textSecondary.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 2)
-                }
+                // Nudged down to sit against the numbers, since the HStack no
+                // longer centers it.
+                Divider().frame(height: 70).padding(.top, 10)
+
+                StreakSide(
+                    icon: "trophy.fill",
+                    days: bestStreak,
+                    title: "Best Streak",
+                    caption: bestCaption,
+                    isActive: true,
+                    theme: theme
+                )
             }
-            .frame(maxWidth: .infinity)
 
-            // Nudged down to sit against the numbers, since the HStack no
-            // longer centers it.
-            Divider().frame(height: 70).padding(.top, 10)
-
-            // ── Best streak ──────────────────────────────────────────────────
-            VStack(spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: "trophy.fill")
-                        .font(.title2)
-                        .foregroundColor(theme.primary)
-                    Text("\(bestStreak)")
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
+            if isAtRisk {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(theme.warning)
+                        .accessibilityHidden(true)
+                    Text("Read a chapter today to keep your \(currentStreak)-day streak going.")
+                        .font(.footnote.weight(.medium))
                         .foregroundColor(theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
-                Text("Best Streak")
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(theme.textSecondary)
-                Text(bestStreak == 1 ? "day" : "days")
-                    .font(.caption2)
-                    .foregroundColor(theme.textSecondary.opacity(0.7))
-
-                if bestStreak > 0, let start = bestStreakStart, let end = bestStreakEnd {
-                    Text(start == end
-                         ? formatted(start)
-                         : "\(formatted(start)) – \(formatted(end))")
-                        .font(.caption2)
-                        .foregroundColor(theme.textSecondary.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 2)
-                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(theme.warning.opacity(0.15))
+                )
+                .accessibilityElement(children: .combine)
             }
-            .frame(maxWidth: .infinity)
         }
         .padding(.vertical, 8)
         .statsCardStyle(theme: theme)
+        .animation(.easeInOut(duration: 0.25), value: isAtRisk)
+    }
+}
+
+/// One half of the streak card: icon, "12 days", title, and a date caption.
+private struct StreakSide: View {
+    let icon: String
+    let days: Int
+    let title: String
+    let caption: String?
+    let isActive: Bool
+    let theme: Theme
+
+    /// Scales the big number with Dynamic Type.
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 48
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundColor(isActive ? theme.primary : theme.secondary.opacity(0.5))
+                    .accessibilityHidden(true)
+                (Text("\(days)")
+                    .font(.system(size: numberSize, weight: .bold, design: .rounded))
+                    .foregroundColor(isActive ? theme.textPrimary : theme.secondary.opacity(0.5))
+                 + Text(days == 1 ? " day" : " days")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundColor(theme.textSecondary))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundColor(theme.textSecondary)
+
+            if let caption {
+                Text(caption)
+                    .font(.caption2)
+                    .foregroundColor(theme.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -728,10 +909,11 @@ struct RecentActivityCard: View {
 
     private var maxCount: Int { dailyCounts.max() ?? 1 }
 
+    /// Buckets a day's count into the shared 0–5 heat scale, relative to the busiest day.
     private func color(for count: Int) -> Color {
-        guard count > 0, maxCount > 0 else { return theme.secondary.opacity(0.2) }
-        let intensity = 0.25 + 0.75 * (CGFloat(count) / CGFloat(maxCount))
-        return theme.accent.opacity(intensity)
+        guard count > 0, maxCount > 0 else { return Heat.color(level: 0, theme: theme) }
+        let level = max(1, Int((5 * Double(count) / Double(maxCount)).rounded(.up)))
+        return Heat.color(level: level, theme: theme)
     }
 
     /// dailyCounts split into rows of `columns`
@@ -742,14 +924,15 @@ struct RecentActivityCard: View {
     }
 
     var body: some View {
-        
+
         VStack(alignment: .leading, spacing: 4) {
             Text("Last 40 Days")
                 .font(.headline.weight(.semibold))
                 .foregroundColor(theme.textPrimary)
-            
+                .accessibilityAddTraits(.isHeader)
+
             HStack(alignment: .top, spacing: 14) {
-                
+
                 // ── Left: day grid ───────────────────────────────────────────────
                 VStack(alignment: .leading, spacing: gap) {
                     ForEach(rows.indices, id: \.self) { rowIndex in
@@ -762,35 +945,41 @@ struct RecentActivityCard: View {
                             }
                         }
                     }
+                    // The stats beside the grid carry the same information in
+                    // text, so VoiceOver skips the squares.
+                    .accessibilityHidden(true)
+
+                    HeatLegend(theme: theme)
+                        .padding(.top, 4)
                 }
                 .padding(.vertical)
-                
+
                 Divider()
-                
+
                 // ── Right: stats ─────────────────────────────────────────────────
                 VStack(alignment: .leading, spacing: 8) {
-                    
+
                     ActivityStatRow(
                         icon: "book.closed.fill",
                         label: "Total Reads",
                         value: "\(totalReads)",
                         theme: theme
                     )
-                   
+
                     ActivityStatRow(
                         icon: "calendar.badge.checkmark",
                         label: "Active Days",
                         value: "\(activeDays) / 40",
                         theme: theme
                     )
-             
+
                     ActivityStatRow(
                         icon: "star.fill",
                         label: "Best Day",
                         value: bestDay == 0 ? "—" : "\(bestDay)",
                         theme: theme
                     )
-                    
+
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal)
@@ -815,6 +1004,7 @@ private struct ActivityStatRow: View {
                 .font(.caption2)
                 .foregroundColor(theme.primary)
                 .frame(width: 14)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(label)
                     .font(.caption2)
@@ -824,6 +1014,9 @@ private struct ActivityStatRow: View {
                     .foregroundColor(theme.textPrimary)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 }
 

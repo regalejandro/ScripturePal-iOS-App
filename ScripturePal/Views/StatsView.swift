@@ -23,9 +23,6 @@ struct StatsView: View {
     /// Caps content width on wide/landscape screens so there's margin at the edges.
     private let maxContentWidth: CGFloat = 640
 
-    /// iPad shows the title inside the (margined) content so it lines up with it.
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-
     // MARK: - Derived stats
 
     private var currentYear: Int { Calendar.current.component(.year, from: .now) }
@@ -134,6 +131,11 @@ struct StatsView: View {
         var bestEnd: Date?
     }
 
+    /// True once any chapter has been logged today.
+    private var readToday: Bool {
+        records.contains { Calendar.current.isDateInToday($0.date) }
+    }
+
     private var streakInfo: StreakInfo {
         let cal = Calendar.current
         let days = Set(records.map { cal.startOfDay(for: $0.date) }).sorted()
@@ -209,11 +211,9 @@ struct StatsView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 16) {
 
-                            if isPad {
-                                Text("Reading Stats")
-                                    .font(.largeTitle.bold())
-                                    .foregroundColor(themeManager.current.textPrimary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            // Fresh install: say how to get started before the (empty) cards.
+                            if records.isEmpty {
+                                StatsEmptyCard(theme: themeManager.current)
                             }
 
                             // ── Recent activity card ─────────────────────────
@@ -234,6 +234,7 @@ struct StatsView: View {
                                 bestStreak: streaks.best,
                                 bestStreakStart: streaks.bestStart,
                                 bestStreakEnd: streaks.bestEnd,
+                                readToday: readToday,
                                 theme: themeManager.current
                             )
 
@@ -249,6 +250,7 @@ struct StatsView: View {
                                 readsByMonth: readsByMonth,
                                 oldTestament: testamentProgressThisYear.old,
                                 newTestament: testamentProgressThisYear.new,
+                                translationName: selectedTranslation,
                                 theme: themeManager.current
                             )
 
@@ -257,32 +259,62 @@ struct StatsView: View {
                                 HistoricalStatsView()
                                     .environmentObject(themeManager)
                             } label: {
-                                HStack {
-                                    Text("View Reading History")
-                                        .font(.subheadline.weight(.medium))
+                                HStack(spacing: 12) {
+                                    Image(systemName: "clock.arrow.circlepath")
+                                        .font(.title3)
+                                        .foregroundColor(themeManager.current.primary)
+                                        .accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("Reading History")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundColor(themeManager.current.textPrimary)
+                                        Text("Every year, plus your full reading log")
+                                            .font(.caption)
+                                            .foregroundColor(themeManager.current.textSecondary)
+                                    }
                                     Spacer()
                                     Image(systemName: "chevron.right")
                                         .font(.caption.weight(.semibold))
+                                        .foregroundColor(themeManager.current.textSecondary)
+                                        .accessibilityHidden(true)
                                 }
-                                .foregroundColor(themeManager.current.textSecondary)
-                                .padding(.horizontal, 4)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                                .statsCardStyle(theme: themeManager.current)
                             }
+                            .buttonStyle(.plain)
 
                             // ── All-time grid ────────────────────────────────
-                            Text("All-Time Reading Grid")
-                                .font(.headline)
-                                .foregroundColor(themeManager.current.textPrimary)
-                                .padding(.top, 4)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("All-Time Reading Grid")
+                                    .font(.headline)
+                                    .foregroundColor(themeManager.current.textPrimary)
+                                    .accessibilityAddTraits(.isHeader)
+                                Text("One square per chapter. Darker squares have been read more times. Tap a book to open it.")
+                                    .font(.caption)
+                                    .foregroundColor(themeManager.current.textSecondary)
+                                HeatLegend(theme: themeManager.current)
+                                    .padding(.top, 4)
+                            }
+                            .padding(.top, 4)
 
                             ForEach(bible.books(for: selectedTranslation)) { book in
-                                BookGridRow(
-                                    book: book,
-                                    chapterCounts: readCounts[book.canonicalKey] ?? [:],
-                                    squaresPerRow: squaresPerRow,
-                                    squareSize: squareSize,
-                                    gap: gap,
-                                    theme: themeManager.current
-                                )
+                                NavigationLink {
+                                    BookDetailView(book: book)
+                                } label: {
+                                    BookGridRow(
+                                        book: book,
+                                        chapterCounts: readCounts[book.canonicalKey] ?? [:],
+                                        squaresPerRow: squaresPerRow,
+                                        squareSize: squareSize,
+                                        gap: gap,
+                                        theme: themeManager.current,
+                                        showsChevron: true
+                                    )
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal, 16)
@@ -292,8 +324,7 @@ struct StatsView: View {
                     }
                 }
             }
-            .navigationTitle(isPad ? "" : "Reading Stats")
-            .navigationBarTitleDisplayMode(isPad ? .inline : .automatic)
+            .navigationTitle("Reading Stats")
         }
     }
 }
