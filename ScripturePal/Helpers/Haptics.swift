@@ -17,6 +17,13 @@ enum Haptics {
         generator.impactOccurred()
     }
 
+    /// Success feedback for finishing a book cover to cover.
+    static func bookCompleted() {
+        let generator = UINotificationFeedbackGenerator()
+        generator.prepare()
+        generator.notificationOccurred(.success)
+    }
+
     /// Distinct feedback for adding a book to Currently Reading.
     static func addedToCurrentlyReading() {
         let generator = UINotificationFeedbackGenerator()

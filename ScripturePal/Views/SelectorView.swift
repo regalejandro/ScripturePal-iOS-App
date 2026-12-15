@@ -37,6 +37,7 @@ struct SelectorView: View {
 
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var confetti: ConfettiTrigger
 
     @Query private var customGroups: [CustomGroup]
     @Query private var currentlyReading: [CurrentlyReading]
@@ -196,9 +197,16 @@ struct SelectorView: View {
 
             completionBookKey = pointer.canonicalKey
             completionBookName = pointer.bookName
-            showingCompletionAlert = true
+            Haptics.bookCompleted()
+            confetti.fire()
+            // Let the confetti play on its own before the alert covers it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + confetti.alertDelay) {
+                showingCompletionAlert = true
+            }
         } else if session(for: pointer.canonicalKey) == nil && selectedBook.chapters == 1 {
             modelContext.insert(BookCompletion(canonicalKey: pointer.canonicalKey, contributingRecordIDs: [record.id]))
+            Haptics.bookCompleted()
+            confetti.fire()
         }
     }
 
@@ -540,5 +548,6 @@ struct SelectorView: View {
 #Preview {
     SelectorView()
         .environmentObject(ThemeManager())
+        .environmentObject(ConfettiTrigger())
 }
 

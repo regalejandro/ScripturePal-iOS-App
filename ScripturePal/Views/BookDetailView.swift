@@ -14,6 +14,7 @@ struct BookDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var nextBookPrompt: NextBookPrompt
+    @EnvironmentObject var confetti: ConfettiTrigger
     @AppStorage("selectedTranslation") private var selectedTranslation = "Douay-Rheims/Knox"
     @AppStorage("suggestNextBook") private var suggestNextBook = true
     @StateObject private var bible = BibleManager()
@@ -36,9 +37,36 @@ struct BookDetailView: View {
 
     // Reading session state
     @State private var showingCompletionAlert = false
-    @State private var showingAddToReadingAlert = false
+    /// The read that could start a session, while the inline "Start reading?"
+    /// prompt is on screen.
     @State private var pendingAddToReadingRecord: ReadingRecord?
+    /// Books whose "Start reading?" prompt the user turned down; never re-asked.
+    @AppStorage("sessionPromptDismissedData") private var sessionPromptDismissedData: Data = Data("[]".utf8)
+    /// The "Logged … · Undo" message, shown briefly after logging a chapter.
+    @State private var toast: LogToast?
+
+    /// Scales the heading and chapter squares with Dynamic Type.
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 34
+    /// True once the page's heading has scrolled out of view; the navigation
+    /// bar then takes over showing the book's name.
+    @State private var titleScrolledOff = false
+    @ScaledMetric(relativeTo: .body) private var squareMinimum: CGFloat = 44
     @State private var showingStopReadingAlert = false
+
+    /// A just-logged read that can be undone.
+    private struct LogToast: Identifiable {
+        let id = UUID()
+        let message: String
+        let record: ReadingRecord
+    }
+
+    /// Reports where the page heading's bottom edge sits in the scroll view.
+    private struct TitleBottomKey: PreferenceKey {
+        static var defaultValue: CGFloat = .greatestFiniteMagnitude
+        // Only the heading reports a real value; every other sibling reports the
+        // huge default, so keep the smallest instead of letting the last one win.
+        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+    }
 
     init(book: Book) {
         self.book = book
@@ -80,6 +108,11 @@ struct BookDetailView: View {
 
                 header
 
+                if showsSessionPrompt {
+                    sessionPrompt
+                        .transition(.opacity)
+                }
+
                 chaptersSection
 
                 historySection
@@ -90,9 +123,29 @@ struct BookDetailView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
+            .animation(.easeInOut(duration: 0.25), value: showsSessionPrompt)
         }
+        .coordinateSpace(name: "bookScroll")
+        .onPreferenceChange(TitleBottomKey.self) { titleScrolledOff = $0 < 0 }
         .background(theme.background.ignoresSafeArea())
-        .navigationTitle(book.name)
+        .overlay(alignment: .bottom) {
+            if let toast {
+                toastView(toast)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: toast?.id)
+        // Dismisses the message on its own after a few seconds.
+        .task(id: toast?.id) {
+            guard toast != nil else { return }
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { toast = nil }
+        }
+        // The heading in the page already shows the book's name, so the
+        // navigation bar stays empty until the heading scrolls out of view.
+        .navigationTitle(titleScrolledOff ? book.name : "")
         .navigationBarTitleDisplayMode(.inline)
         // Step 2 (optional): pick a custom date.
         .sheet(isPresented: $showingDatePicker) {
@@ -113,14 +166,6 @@ struct BookDetailView: View {
             Button("Stay in Session", role: .cancel) { }
         } message: {
             Text("You've read every chapter this session. What next?")
-        }
-        // Offer to start a session when logging a chapter of a book that
-        // isn't currently being read.
-        .alert("Add \(book.name) to Currently Reading?", isPresented: $showingAddToReadingAlert) {
-            Button("Add to Currently Reading") { confirmAddToReading() }
-            Button("Not Now", role: .cancel) { pendingAddToReadingRecord = nil }
-        } message: {
-            Text("This chapter has been logged. A full reading of \(book.name) will only count if you start a reading session.")
         }
         // Confirm ending a session that already has logged progress.
         .alert("Stop reading \(book.name)?", isPresented: $showingStopReadingAlert) {
@@ -150,9 +195,18 @@ struct BookDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
 
             Text(book.name)
-                .font(.system(size: 34, weight: .bold, design: .serif))
+                .font(.system(size: titleSize, weight: .bold, design: .serif))
                 .foregroundColor(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .background(
+                    GeometryReader { geo in
+                        Color.clear.preference(
+                            key: TitleBottomKey.self,
+                            value: geo.frame(in: .named("bookScroll")).maxY
+                        )
+                    }
+                )
 
             // Subheading: which testament the book belongs to.
             Text(testamentName)
@@ -164,117 +218,248 @@ struct BookDetailView: View {
                 .font(.subheadline)
                 .foregroundColor(theme.textSecondary)
 
-            // Custom group actions.
-            Menu {
-                if !customGroups.isEmpty {
-                    Section("Add to Group") {
-                        ForEach(customGroups) { group in
-                            Button {
-                                toggleMembership(group)
-                            } label: {
-                                if group.contains(book.canonicalKey) {
-                                    Label(group.name, systemImage: "checkmark")
-                                } else {
-                                    Text(group.name)
-                                }
+            // Plain facts, not buttons: chapter count and lifetime reads.
+            HStack(spacing: 6) {
+                Image(systemName: "book.closed.fill")
+                    .font(.caption)
+                    .accessibilityHidden(true)
+                Text("\(book.chapters) \(book.chapters == 1 ? "chapter" : "chapters")")
+                if timesRead > 0 {
+                    Text("·")
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.caption)
+                        .accessibilityHidden(true)
+                    Text("Read \(timesRead) time\(timesRead == 1 ? "" : "s")")
+                        .foregroundColor(theme.primary)
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundColor(theme.textSecondary)
+            .padding(.top, 2)
+
+            // Actions: group membership and the Currently Reading state.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    groupMenu
+                    Spacer(minLength: 8)
+                    readingToggle
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    groupMenu
+                    readingToggle
+                }
+            }
+            .padding(.top, 4)
+
+            // Finished the session: say so, with plainly labeled next steps.
+            if isCurrentlyReading && sessionCompleted {
+                finishedRow
+                    .padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Custom group actions.
+    private var groupMenu: some View {
+        Menu {
+            if !customGroups.isEmpty {
+                Section("Add to Group") {
+                    ForEach(customGroups) { group in
+                        Button {
+                            toggleMembership(group)
+                        } label: {
+                            if group.contains(book.canonicalKey) {
+                                Label(group.name, systemImage: "checkmark")
+                            } else {
+                                Text(group.name)
                             }
                         }
                     }
                 }
-                Button {
-                    newGroupName = ""
-                    showingNewGroup = true
-                } label: {
-                    Label("New Group…", systemImage: "plus")
-                }
-                Button {
-                    showingGroupManager = true
-                } label: {
-                    Label("Manage Groups", systemImage: "rectangle.3.group")
-                }
+            }
+            Button {
+                newGroupName = ""
+                showingNewGroup = true
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "folder.badge.plus")
-                    Text("Add to Group")
-                }
+                Label("New Group…", systemImage: "plus")
+            }
+            Button {
+                showingGroupManager = true
+            } label: {
+                Label("Manage Groups", systemImage: "rectangle.3.group")
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "folder.badge.plus")
+                Text("Add to Group")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(theme.primary)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+    }
+
+    /// Currently Reading toggle. Worded like the Library's menu so the same
+    /// action has the same name everywhere.
+    private var readingToggle: some View {
+        Button {
+            toggleCurrentlyReading()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: isCurrentlyReading ? "checkmark.circle.fill" : "plus.circle")
+                Text(isCurrentlyReading ? "Currently Reading" : "Add to Currently Reading")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(isCurrentlyReading ? theme.accent : theme.textSecondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .background(
+                Capsule()
+                    .fill((isCurrentlyReading ? theme.accent : theme.secondary).opacity(0.12))
+                    .padding(.vertical, 4)
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.2), value: isCurrentlyReading)
+        .accessibilityLabel(isCurrentlyReading ? "Currently reading" : "Add to Currently Reading")
+        .accessibilityHint(isCurrentlyReading ? "Stops reading this book" : "Starts a reading session")
+    }
+
+    /// Shown after the last chapter of a session is logged and acknowledged.
+    private var finishedRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("You've finished \(book.name)", systemImage: "checkmark.seal.fill")
                 .font(.subheadline.weight(.semibold))
-                .foregroundColor(theme.primary)
-                .padding(.vertical, 2)
-            }
+                .foregroundColor(theme.textPrimary)
 
-            // Times read (lifetime completions).
-            if timesRead > 0 {
-                HStack(spacing: 4) {
-                    Image(systemName: "checkmark.seal.fill")
-                    Text("Read \(timesRead) time\(timesRead == 1 ? "" : "s")")
-                }
-                .font(.caption.weight(.medium))
-                .foregroundColor(theme.primary)
-            }
-
-            // Chapter count + currently-reading toggle.
             HStack(spacing: 10) {
-                // Clear chapter count display.
-                HStack(spacing: 6) {
-                    Image(systemName: "book.closed.fill")
-                        .font(.caption)
-                    Text("\(book.chapters) \(book.chapters == 1 ? "Chapter" : "Chapters")")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .foregroundColor(theme.primary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule().fill(theme.primary.opacity(0.10))
-                )
-
-                Spacer()
-
-                // When the session is complete: Read Again / Remove.
-                if isCurrentlyReading && sessionCompleted {
-                    Button {
-                        startNewSession()
-                    } label: {
-                        Image(systemName: "arrow.clockwise.circle.fill")
-                            .font(.title3)
-                            .foregroundColor(theme.primary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Read Again")
-
-                    Button {
-                        removeFromCurrentlyReading()
-                    } label: {
-                        Image(systemName: "minus.circle.fill")
-                            .font(.title3)
-                            .foregroundColor(theme.warning)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Done Reading")
-                }
-
-                // Currently-reading toggle.
                 Button {
-                    toggleCurrentlyReading()
+                    startNewSession()
                 } label: {
-                    HStack(spacing: 6) {
-                        Text("Reading")
-                        Image(systemName: isCurrentlyReading ? "checkmark.circle.fill" : "circle")
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(isCurrentlyReading ? theme.accent : theme.textSecondary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        Capsule().fill((isCurrentlyReading ? theme.accent : theme.secondary).opacity(0.12))
-                    )
+                    Text("Read Again")
+                        .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.plain)
-                .animation(.easeInOut(duration: 0.2), value: isCurrentlyReading)
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    removeFromCurrentlyReading()
+                } label: {
+                    Text("Done Reading")
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
             }
-            .padding(.top, 2)
+            .tint(theme.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .statsCardStyle(theme: theme)
+    }
+
+    // MARK: - Session prompt & toast
+
+    private var dismissedPromptKeys: Set<String> {
+        Set((try? JSONDecoder().decode([String].self, from: sessionPromptDismissedData)) ?? [])
+    }
+
+    private var showsSessionPrompt: Bool {
+        pendingAddToReadingRecord != nil
+        && !isCurrentlyReading
+        && !dismissedPromptKeys.contains(book.canonicalKey)
+    }
+
+    /// Turning the prompt down hides it for this book for good; the Currently
+    /// Reading button above is always there to start a session later.
+    private func dismissSessionPrompt() {
+        var keys = dismissedPromptKeys
+        keys.insert(book.canonicalKey)
+        sessionPromptDismissedData = (try? JSONEncoder().encode(keys.sorted())) ?? sessionPromptDismissedData
+        pendingAddToReadingRecord = nil
+    }
+
+    /// Inline, non-blocking replacement for the old "Add to Currently Reading?" alert.
+    private var sessionPrompt: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Start reading \(book.name)?")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(theme.textPrimary)
+            Text("A full reading only counts if you start a session. The chapter you just logged will be included.")
+                .font(.caption)
+                .foregroundColor(theme.textSecondary)
+            HStack(spacing: 10) {
+                Button {
+                    confirmAddToReading()
+                } label: {
+                    Text("Start Reading")
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    dismissSessionPrompt()
+                } label: {
+                    Text("Not Now")
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+            }
+            .tint(theme.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .statsCardStyle(theme: theme)
+    }
+
+    private func toastView(_ toast: LogToast) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundColor(theme.primary)
+                .accessibilityHidden(true)
+            Text(toast.message)
+                .font(.subheadline.weight(.medium))
+                .foregroundColor(theme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button("Undo") { undoLog(toast) }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(theme.primary)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 6)
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
+                .fill(theme.background)
+                .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Metrics.cardRadius)
+                .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
+        )
+    }
+
+    private func showLogToast(for record: ReadingRecord, chapter: Int, date: Date) {
+        let when = Calendar.current.isDateInToday(date)
+            ? ""
+            : " for \(date.formatted(date: .abbreviated, time: .omitted))"
+        let message = "Logged \(book.name) \(chapter)\(when)"
+        toast = LogToast(message: message, record: record)
+        AccessibilityNotification.Announcement(message).post()
+    }
+
+    /// Takes back a just-logged read, including a completion it produced
+    /// (same rule as deleting a read from the log).
+    private func undoLog(_ toast: LogToast) {
+        for completion in completions where completion.contributingRecordIDs.contains(toast.record.id) {
+            modelContext.delete(completion)
+        }
+        if pendingAddToReadingRecord?.id == toast.record.id {
+            pendingAddToReadingRecord = nil
+        }
+        modelContext.delete(toast.record)
+        self.toast = nil
     }
 
     // MARK: - Chapters
@@ -284,6 +469,7 @@ struct BookDetailView: View {
             Text("Chapters")
                 .font(.headline)
                 .foregroundColor(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             Text(isCurrentlyReading
                  ? "Tap a chapter to log a reading. Chapters read this session are marked."
@@ -293,7 +479,7 @@ struct BookDetailView: View {
 
             // ~7 squares per row on an iPhone; more on larger screens.
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 44), spacing: 8)],
+                columns: [GridItem(.adaptive(minimum: squareMinimum), spacing: 8)],
                 spacing: 8
             ) {
                 ForEach(1...book.chapters, id: \.self) { chapter in
@@ -307,6 +493,7 @@ struct BookDetailView: View {
                         )
                     }
                     .buttonStyle(PressableSquareStyle())
+                    .accessibilityHint("Opens logging options")
                     .popover(isPresented: optionsBinding(for: chapter)) {
                         logOptionsPopover(for: chapter)
                             .presentationCompactAdaptation(.popover)
@@ -314,15 +501,7 @@ struct BookDetailView: View {
                 }
             }
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius)
-                .fill(theme.secondary.opacity(0.15))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius)
-                .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
-        )
+        .statsCardStyle(theme: theme)
     }
 
     // MARK: - History grid
@@ -332,18 +511,11 @@ struct BookDetailView: View {
             Text("All-Time Reading")
                 .font(.headline)
                 .foregroundColor(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             BookHistoryGrid(book: book, theme: theme)
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius)
-                .fill(theme.secondary.opacity(0.15))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius)
-                .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
-        )
+        .statsCardStyle(theme: theme)
     }
 
     // MARK: - Reading log
@@ -353,18 +525,11 @@ struct BookDetailView: View {
             Text("Reading Log")
                 .font(.headline)
                 .foregroundColor(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             BookReadingLog(book: book, theme: theme)
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius)
-                .fill(theme.secondary.opacity(0.15))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius)
-                .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
-        )
+        .statsCardStyle(theme: theme)
     }
 
     // MARK: - Date picker sheet
@@ -425,41 +590,33 @@ struct BookDetailView: View {
     }
 
     private func logOptionsPopover(for chapter: Int) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Log \(book.name) \(chapter)")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(theme.textSecondary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(theme.textPrimary)
 
-            Divider()
-
+            // Today is what nearly everyone wants, so it's the prominent choice.
             Button {
                 logReading(chapter: chapter, date: .now)
                 selectedChapter = nil
             } label: {
-                Label("Log for Today", systemImage: "checkmark.circle")
-                    .foregroundColor(theme.textPrimary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                Label("Log for Today", systemImage: "checkmark.circle.fill")
+                    .frame(maxWidth: .infinity, minHeight: 36)
             }
-
-            Divider()
+            .buttonStyle(.borderedProminent)
 
             Button {
                 pickedDate = Date()
                 showingDatePicker = true
             } label: {
                 Label("Log for a Specific Date", systemImage: "calendar")
-                    .foregroundColor(theme.textPrimary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: 36)
             }
+            .buttonStyle(.bordered)
         }
         .tint(theme.primary)
-        .frame(width: 240)
+        .padding(16)
+        .frame(minWidth: 260)
         .background(theme.background)
     }
 
@@ -503,6 +660,7 @@ struct BookDetailView: View {
             }
         } else {
             modelContext.insert(CurrentlyReading(canonicalKey: book.canonicalKey))
+            pendingAddToReadingRecord = nil
             Haptics.addedToCurrentlyReading()
         }
     }
@@ -619,28 +777,41 @@ struct BookDetailView: View {
 
     // MARK: - Logging
 
+    /// Success haptic plus confetti for finishing a book.
+    private func celebrateCompletion() {
+        Haptics.bookCompleted()
+        confetti.fire()
+    }
+
     private func logReading(chapter: Int, date: Date) {
         let record = ReadingRecord(canonicalKey: book.canonicalKey, chapter: chapter, date: date)
         modelContext.insert(record)
-        Haptics.chapterLogged()
 
         if isCurrentlyReading {
             // Track session progress. If this read finished the book, show the
-            // completion prompt instead of the usual confirmation.
+            // completion prompt (with the success haptic) instead of the toast.
             if recordSessionRead(record) {
-                showingCompletionAlert = true
+                celebrateCompletion()
+                // Let the confetti play on its own before the alert covers it.
+                DispatchQueue.main.asyncAfter(deadline: .now() + confetti.alertDelay) {
+                    showingCompletionAlert = true
+                }
                 return
             }
+            Haptics.chapterLogged()
         } else if book.chapters == 1 {
             // A single-chapter book is finished outright by this one read, so
             // there's no session to start — just record the completion.
             modelContext.insert(BookCompletion(canonicalKey: book.canonicalKey, contributingRecordIDs: [record.id]))
+            celebrateCompletion()
         } else {
-            // Not currently reading a multi-chapter book: offer to start a
-            // session so future reads count toward it.
+            // Not currently reading a multi-chapter book: offer (inline) to
+            // start a session so future reads count toward it.
             pendingAddToReadingRecord = record
-            showingAddToReadingAlert = true
+            Haptics.chapterLogged()
         }
+
+        showLogToast(for: record, chapter: chapter, date: date)
     }
 }
 
@@ -650,6 +821,9 @@ private struct ChapterSquare: View {
     let number: Int
     var isSessionRead: Bool = false
     let theme: Theme
+
+    @ScaledMetric(relativeTo: .body) private var numberSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .caption) private var badgeSize: CGFloat = 12
 
     var body: some View {
         RoundedRectangle(cornerRadius: 10)
@@ -662,7 +836,7 @@ private struct ChapterSquare: View {
             )
             .overlay(
                 Text("\(number)")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: numberSize, weight: .semibold, design: .rounded))
                     .foregroundColor(isSessionRead ? theme.primary : theme.textPrimary)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
@@ -672,13 +846,16 @@ private struct ChapterSquare: View {
             .overlay(alignment: .topTrailing) {
                 if isSessionRead {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 12))
+                        .font(.system(size: badgeSize))
                         .foregroundStyle(theme.primary)
                         .background(Circle().fill(theme.background))
                         .padding(2)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: isSessionRead)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Chapter \(number)")
+            .accessibilityValue(isSessionRead ? "Read this session" : "")
     }
 }
 
@@ -687,10 +864,20 @@ private struct ChapterSquare: View {
 /// Subtle press feedback so the chapter squares read as tappable.
 private struct PressableSquareStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        PressableSquare(configuration: configuration)
+    }
+}
+
+/// Separate view so it can read Reduce Motion; with it on, a press only dims.
+private struct PressableSquare: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.9 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 
@@ -723,32 +910,38 @@ private struct BookHistoryGrid: View {
         return counts
     }
 
-    private func color(for count: Int) -> Color {
-        switch count {
-        case 0:   return theme.secondary.opacity(0.25)
-        case 1:   return theme.accent.opacity(0.25)
-        case 2:   return theme.accent.opacity(0.45)
-        case 3:   return theme.accent.opacity(0.65)
-        case 4:   return theme.accent.opacity(0.82)
-        default:  return theme.accent.opacity(1.0)
-        }
+    private var chaptersRead: Int {
+        chapterCounts.filter { $0.value > 0 && $0.key <= book.chapters }.count
     }
 
     var body: some View {
-        // Adaptive grid reflows to the available width automatically, so it
-        // can't get stuck at a stale (landscape) width on rotation.
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: squareSize, maximum: squareSize), spacing: gap)],
-            alignment: .leading,
-            spacing: gap
-        ) {
-            ForEach(1...max(1, book.chapters), id: \.self) { chapter in
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(color(for: chapterCounts[chapter] ?? 0))
-                    .frame(width: squareSize, height: squareSize)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("One square per chapter. Darker squares have been read more times.")
+                .font(.caption)
+                .foregroundColor(theme.textSecondary)
+
+            // Adaptive grid reflows to the available width automatically, so it
+            // can't get stuck at a stale (landscape) width on rotation.
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: squareSize, maximum: squareSize), spacing: gap)],
+                alignment: .leading,
+                spacing: gap
+            ) {
+                ForEach(1...max(1, book.chapters), id: \.self) { chapter in
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Heat.color(level: chapterCounts[chapter] ?? 0, theme: theme))
+                        .frame(width: squareSize, height: squareSize)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityHidden(true)
+
+            HeatLegend(theme: theme)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // One spoken summary instead of one silent square per chapter.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Times each chapter has been read")
+        .accessibilityValue("\(chaptersRead) of \(book.chapters) chapters read at least once, \(records.count) reads in total")
     }
 }
 
@@ -789,5 +982,6 @@ private struct BookReadingLog: View {
         BookDetailView(book: Book(id: 1, name: "Genesis", chapters: 50, groups: ["Pentateuch"], section: "Old Testament", canonicalKey: "genesis"))
             .environmentObject(ThemeManager())
             .environmentObject(NextBookPrompt())
+            .environmentObject(ConfettiTrigger())
     }
 }

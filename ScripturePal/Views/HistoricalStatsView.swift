@@ -263,9 +263,7 @@ struct HistoricalStatsView: View {
                                 oldTestament: testamentProgress(for: year).old,
                                 newTestament: testamentProgress(for: year).new,
                                 translationName: selectedTranslation,
-                                theme: themeManager.current,
-                                // The all-time card above already shows the hint.
-                                showsChartHint: false
+                                theme: themeManager.current
                             )
                         }
 

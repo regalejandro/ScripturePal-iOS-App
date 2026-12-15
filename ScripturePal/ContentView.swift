@@ -20,6 +20,9 @@ struct ContentView: View {
     /// being popped by "Done Reading".
     @StateObject private var nextBookPrompt = NextBookPrompt()
 
+    /// Confetti for finishing a book; drawn above everything below.
+    @StateObject private var confetti = ConfettiTrigger()
+
     var body: some View {
         ZStack {
             TabView(selection: $selection) {
@@ -48,6 +51,7 @@ struct ContentView: View {
             }
             .tint(themeManager.current.primary)
             .environmentObject(nextBookPrompt)
+            .environmentObject(confetti)
 
             // Full-screen chapter reveal rendered in-hierarchy
             if let reveal {
@@ -73,6 +77,18 @@ struct ContentView: View {
                 .transition(.opacity)
                 .zIndex(2)
             }
+
+            ConfettiOverlay(
+                trigger: confetti,
+                colors: [
+                    themeManager.current.primary,
+                    themeManager.current.accent,
+                    themeManager.current.secondary,
+                    themeManager.current.warning,
+                    themeManager.current.textSecondary
+                ]
+            )
+            .zIndex(3)
         }
         .animation(.easeInOut(duration: 0.3), value: reveal?.id)
         .animation(.easeInOut(duration: 0.25), value: nextBookPrompt.pending?.canonicalKey)

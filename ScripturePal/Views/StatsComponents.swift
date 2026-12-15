@@ -151,20 +151,6 @@ private struct TestamentProgressBlock: View {
     }
 }
 
-private struct ChartHint: View {
-    let theme: Theme
-
-    var body: some View {
-        Text("Press and hold a month for details")
-            .font(.caption2)
-            .foregroundColor(theme.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .center)
-            // The press-and-hold gesture isn't available to VoiceOver, which
-            // gets the chart's spoken summary instead.
-            .accessibilityHidden(true)
-    }
-}
-
 // MARK: - YearStatsCard
 
 struct YearStatsCard: View {
@@ -182,8 +168,6 @@ struct YearStatsCard: View {
     /// Name of the translation the totals are counted against.
     let translationName: String
     let theme: Theme
-    /// The "press and hold" hint only needs to appear once on a long page.
-    var showsChartHint: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -226,7 +210,6 @@ struct YearStatsCard: View {
 
             // ── Monthly bar chart ────────────────────────────────────────────
             MonthlyBarChart(readsByMonth: readsByMonth, theme: theme)
-            if showsChartHint { ChartHint(theme: theme) }
 
             Divider()
 
@@ -255,7 +238,6 @@ struct AllTimeStatsCard: View {
     /// Name of the translation the totals are counted against.
     let translationName: String
     let theme: Theme
-    var showsChartHint: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -316,8 +298,7 @@ struct AllTimeStatsCard: View {
 
                 // ── Year-over-year chart ─────────────────────────────────────
                 YearlyBarChart(readsByYear: readsByYear, theme: theme)
-                if showsChartHint { ChartHint(theme: theme) }
-            }
+                }
 
             Divider()
 
