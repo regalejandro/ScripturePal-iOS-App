@@ -232,6 +232,7 @@ struct HistoricalStatsView: View {
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
+                    ColumnTitleHeader(title: "Reading History")
 
                     // ── All-time card ────────────────────────────────────────
                     AllTimeStatsCard(
@@ -281,8 +282,7 @@ struct HistoricalStatsView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle("Reading History")
-        .navigationBarTitleDisplayMode(.large)
+        .columnLargeTitle("Reading History")
     }
 }
 

@@ -29,6 +29,7 @@ ScripturePal helps users build a consistent reading habit by removing the fricti
 ### Widgets & Reminders
 - **Home Screen widgets** — a small streak widget, a medium widget pairing the streak with the 40-day heatmap, and a medium Currently Reading widget showing progress through the books you're in. The streak flame turns to an outline when a streak is alive but today isn't read yet, and updates at midnight without opening the app.
 - **Daily reading reminders** — set one to four times a day, from Settings or during onboarding. A reminder is skipped on days you've already read.
+- **"What's new" card** — existing users see a short card once after updating (new installs never do), which ends with an optional step to turn on reminders. Each release with a card is listed in `WhatsNew`.
 
 ### Organization
 - **Library** with search, testament/group filtering, and adjustable grid density.

@@ -144,6 +144,7 @@ struct StatsView: View {
 
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 16) {
+                            ColumnTitleHeader(title: "Reading Stats")
 
                             // Fresh install: say how to get started before the (empty) cards.
                             if records.isEmpty {
@@ -258,7 +259,7 @@ struct StatsView: View {
                     }
                 }
             }
-            .navigationTitle("Reading Stats")
+            .columnLargeTitle("Reading Stats")
         }
     }
 }

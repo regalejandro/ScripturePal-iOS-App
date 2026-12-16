@@ -188,6 +188,8 @@ struct LibraryView: View {
 
                     ScrollView {
                         VStack(alignment: .leading, spacing: 20) {
+                            ColumnTitleHeader(title: "Library")
+
                             if !currentlyReadingBooks.isEmpty {
                                 sectionHeader("Currently Reading")
                                 bookGrid(currentlyReadingBooks, columns: columns, tileHeight: tileHeight)
@@ -243,7 +245,7 @@ struct LibraryView: View {
                 if isFiltering { filterChips }
             }
             .searchable(text: $searchText, prompt: "Search the library")
-            .navigationTitle("Library")
+            .columnLargeTitle("Library")
             .onChange(of: customGroups.map(\.uuid)) { resetStaleGroupFilter() }
             .onChange(of: selectedTranslation) { resetStaleGroupFilter() }
             .toolbar {

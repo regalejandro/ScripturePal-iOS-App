@@ -14,7 +14,9 @@
 
 import Foundation
 
-enum DisplayName {
+/// `nonisolated`: pure string lookup, so it can be passed as a plain function
+/// (e.g. `map(DisplayName.group)`) from any context.
+nonisolated enum DisplayName {
 
     /// "Catholic" / "Orthodox" / "Protestant", in the app language.
     static func tradition(_ id: String) -> String {

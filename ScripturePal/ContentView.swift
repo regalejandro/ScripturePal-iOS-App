@@ -16,6 +16,9 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
+    @AppStorage("lastSeenVersion") private var lastSeenVersion = ""
+    @State private var showWhatsNew = false
+
     @State private var selection = 0
     @State private var reveal: RevealItem?
 
@@ -81,6 +84,13 @@ struct ContentView: View {
                 .zIndex(2)
             }
 
+            // One-time "What's new" card for existing users after an update.
+            if showWhatsNew {
+                WhatsNewView(onClose: { showWhatsNew = false })
+                    .transition(.opacity)
+                    .zIndex(2)
+            }
+
             ConfettiOverlay(
                 trigger: confetti,
                 colors: [
@@ -95,6 +105,7 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: reveal?.id)
         .animation(.easeInOut(duration: 0.25), value: nextBookPrompt.pending?.canonicalKey)
+        .animation(.easeInOut(duration: 0.25), value: showWhatsNew)
         .onAppear {
             themeManager.apply(systemScheme: colorScheme)
         }
@@ -103,7 +114,10 @@ struct ContentView: View {
         }
         // Keep the widget snapshot and reminders in step with the data; always
         // runs before the user can see the Home Screen (see AppSync).
-        .task { await AppSync.refresh(context: modelContext) }
+        .task {
+            checkWhatsNew()
+            await AppSync.refresh(context: modelContext)
+        }
         .onChange(of: scenePhase) {
             Task { await AppSync.refresh(context: modelContext) }
         }
@@ -125,6 +139,18 @@ struct ContentView: View {
             OnboardingView()
                 .environmentObject(themeManager)
         }
+    }
+}
+
+extension ContentView {
+    /// Runs once per launch. Records the version either way, so the card is
+    /// shown at most once per release (see WhatsNew).
+    fileprivate func checkWhatsNew() {
+        let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let decision = WhatsNew.decide(current: current, lastSeen: lastSeenVersion, onboardingDone: hasCompletedOnboarding)
+        guard decision != .nothing else { return }
+        lastSeenVersion = current
+        if decision == .show { showWhatsNew = true }
     }
 }
 

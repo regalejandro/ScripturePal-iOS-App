@@ -140,8 +140,13 @@ struct BookDetailView: View {
         .background(theme.background.ignoresSafeArea())
         .overlay(alignment: .bottom) {
             if let toast {
+                // Same column as the page content (16pt padding inside a 640pt
+                // cap), so on iPad the toast lines up with the cards above it
+                // instead of spanning the whole screen.
                 toastView(toast)
                     .padding(.horizontal, 16)
+                    .frame(maxWidth: 640)
+                    .frame(maxWidth: .infinity)
                     .padding(.bottom, 12)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }

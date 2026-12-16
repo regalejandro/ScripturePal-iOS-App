@@ -250,6 +250,9 @@ struct SelectorView: View {
 
                 ScrollView {
                   VStack {
+                    ColumnTitleHeader(title: "ScripturePal")
+                        .padding(.horizontal)
+                        .padding(.top, 4)
 
                     VStack {
                         VStack(alignment: .leading) {
@@ -497,7 +500,7 @@ struct SelectorView: View {
                   .frame(maxWidth: 640)
                   .frame(maxWidth: .infinity)
                 }
-                .navigationTitle("ScripturePal")
+                .columnLargeTitle("ScripturePal")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {

@@ -76,6 +76,10 @@ struct ChapterRevealView: View {
                             .frame(minHeight: 50)
                     }
                     .glassProminentOrFallback(tint: themeManager.current.primary)
+                    // Same width as the app's content cards (640pt column minus
+                    // its 16pt margins), so on iPad the button doesn't span the
+                    // screen. The 40pt side padding still applies on iPhone.
+                    .frame(maxWidth: 608)
                     .padding(.top, 30)
                     .padding(.horizontal, 40)
                     .transition(.move(edge: .bottom).combined(with: .opacity))

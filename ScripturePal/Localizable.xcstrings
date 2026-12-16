@@ -1,8 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    " " : {},
-    "%@" : {},
+    "" : {
+
+    },
+    " " : {
+
+    },
+    "·" : {
+
+    },
+    "%@" : {
+
+    },
+    "%@ / %@ · %@%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@ · %3$@%%"
+          }
+        }
+      }
+    },
     "%@ %lld" : {
       "localizations" : {
         "en" : {
@@ -29,12 +49,12 @@
         }
       }
     },
-    "%@ / %@ · %@%%" : {
+    "%@ filter" : {
       "localizations" : {
-        "en" : {
+        "es" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@ · %3$@%%"
+            "state" : "translated",
+            "value" : "Filtro: %@"
           }
         }
       }
@@ -45,16 +65,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lectura de %@"
-          }
-        }
-      }
-    },
-    "%@ filter" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtro: %@"
           }
         }
       }
@@ -129,7 +139,9 @@
         }
       }
     },
-    "%lld" : {},
+    "%lld" : {
+
+    },
     "%lld books" : {
       "localizations" : {
         "en" : {
@@ -170,6 +182,38 @@
         }
       }
     },
+    "%lld books · %@ chapters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld books · %2$@ chapters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld libros · %@ capítulos"
+          }
+        }
+      }
+    },
+    "%lld books · %@ chapters." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld books · %2$@ chapters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld libros · %@ capítulos."
+          }
+        }
+      }
+    },
     "%lld books in this group aren't in the current translation, so not shown." : {
       "localizations" : {
         "en" : {
@@ -206,38 +250,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%lld books · %@ chapters" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld books · %2$@ chapters"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld libros · %@ capítulos"
-          }
-        }
-      }
-    },
-    "%lld books · %@ chapters." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld books · %2$@ chapters."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld libros · %@ capítulos."
           }
         }
       }
@@ -490,7 +502,9 @@
         }
       }
     },
-    "12" : {},
+    "12" : {
+
+    },
     "50 chapters" : {
       "localizations" : {
         "es" : {
@@ -501,22 +515,32 @@
         }
       }
     },
-    "A Few Highlights" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algunas funciones"
-          }
-        }
-      }
-    },
     "A chapter is waiting for you." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un capítulo te está esperando."
+          }
+        }
+      }
+    },
+    "A daily nudge, skipped when you've already read." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aviso diario que se omite si ya leíste hoy."
+          }
+        }
+      }
+    },
+    "A Few Highlights" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas funciones"
           }
         }
       }
@@ -587,16 +611,6 @@
         }
       }
     },
-    "Active Days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Días activos"
-          }
-        }
-      }
-    },
     "Active across %lld calendar years" : {
       "localizations" : {
         "en" : {
@@ -633,6 +647,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Active Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días activos"
           }
         }
       }
@@ -697,6 +721,16 @@
         }
       }
     },
+    "All chapter checkmarks for this session will be removed. You won't be able to log a full reading of %@ unless you read every chapter again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitarán todas las marcas de capítulos de esta sesión. No podrás registrar una lectura completa de %@ hasta que leas todos los capítulos otra vez."
+          }
+        }
+      }
+    },
     "All Groups" : {
       "localizations" : {
         "es" : {
@@ -717,16 +751,6 @@
         }
       }
     },
-    "All chapter checkmarks for this session will be removed. You won't be able to log a full reading of %@ unless you read every chapter again." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se quitarán todas las marcas de capítulos de esta sesión. No podrás registrar una lectura completa de %@ hasta que leas todos los capítulos otra vez."
-          }
-        }
-      }
-    },
     "All-Time Reading" : {
       "localizations" : {
         "es" : {
@@ -743,6 +767,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuadrícula de lectura total"
+          }
+        }
+      }
+    },
+    "And more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y más"
           }
         }
       }
@@ -787,16 +821,6 @@
         }
       }
     },
-    "Best Streak" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mejor racha"
-          }
-        }
-      }
-    },
     "Best month: %@ · %lld chapters" : {
       "localizations" : {
         "en" : {
@@ -833,6 +857,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Best Streak" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor racha"
           }
         }
       }
@@ -989,22 +1023,22 @@
         }
       }
     },
-    "Choose Chapter" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir capítulo"
-          }
-        }
-      }
-    },
     "Choose a Translation" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una traducción"
+          }
+        }
+      }
+    },
+    "Choose Chapter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir capítulo"
           }
         }
       }
@@ -1175,7 +1209,7 @@
         }
       }
     },
-    "Currently Reading" : {
+    "Currently reading" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1185,7 +1219,7 @@
         }
       }
     },
-    "Currently reading" : {
+    "Currently Reading" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1231,6 +1265,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amanecer"
+          }
+        }
+      }
+    },
+    "day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día"
+          }
+        }
+      }
+    },
+    "day streak" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días de racha"
+          }
+        }
+      }
+    },
+    "days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días"
           }
         }
       }
@@ -1372,7 +1436,7 @@
         }
       }
     },
-    "Filter Books" : {
+    "Filter books" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1382,7 +1446,7 @@
         }
       }
     },
-    "Filter books" : {
+    "Filter Books" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1462,16 +1526,6 @@
         }
       }
     },
-    "Get Started" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comenzar"
-          }
-        }
-      }
-    },
     "Get a nudge at the times you choose. It's skipped if you've already logged a read today." : {
       "localizations" : {
         "es" : {
@@ -1492,6 +1546,16 @@
         }
       }
     },
+    "Get Started" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comenzar"
+          }
+        }
+      }
+    },
     "Gospels" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1499,6 +1563,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evangelios"
+          }
+        }
+      }
+    },
+    "group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grupo"
           }
         }
       }
@@ -1700,22 +1774,22 @@
         }
       }
     },
-    "Log for Today" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar para hoy"
-          }
-        }
-      }
-    },
     "Log for a Specific Date" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar con otra fecha"
+          }
+        }
+      }
+    },
+    "Log for Today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar para hoy"
           }
         }
       }
@@ -2004,16 +2078,6 @@
         }
       }
     },
-    "No Theme" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin tema"
-          }
-        }
-      }
-    },
     "No books in this group." : {
       "localizations" : {
         "es" : {
@@ -2120,6 +2184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay lecturas"
+          }
+        }
+      }
+    },
+    "No Theme" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin tema"
           }
         }
       }
@@ -2306,6 +2380,16 @@
         }
       }
     },
+    "Plus a bunch of polish." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Además, muchos detalles pulidos."
+          }
+        }
+      }
+    },
     "Progress" : {
       "localizations" : {
         "es" : {
@@ -2399,16 +2483,6 @@
         }
       }
     },
-    "Read Again" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leer de nuevo"
-          }
-        }
-      }
-    },
     "Read a chapter today to keep your %lld-day streak going." : {
       "localizations" : {
         "en" : {
@@ -2459,6 +2533,16 @@
         }
       }
     },
+    "Read Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer de nuevo"
+          }
+        }
+      }
+    },
     "Read this session" : {
       "localizations" : {
         "es" : {
@@ -2485,6 +2569,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Historial de lectura"
+          }
+        }
+      }
+    },
+    "Reading history cleared." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial de lectura borrado."
           }
         }
       }
@@ -2519,26 +2613,6 @@
         }
       }
     },
-    "Reading history cleared." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historial de lectura borrado."
-          }
-        }
-      }
-    },
-    "Reads Logged" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecturas registradas"
-          }
-        }
-      }
-    },
     "Reads by month" : {
       "localizations" : {
         "es" : {
@@ -2555,6 +2629,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecturas por año"
+          }
+        }
+      }
+    },
+    "Reads Logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas registradas"
           }
         }
       }
@@ -2639,7 +2723,19 @@
         }
       }
     },
-    "ScripturePal" : {},
+    "ScripturePal" : {
+
+    },
+    "ScripturePal now speaks Spanish, with new Spanish Bible options." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ScripturePal ahora habla español, con nuevas opciones de Biblia en español."
+          }
+        }
+      }
+    },
     "Search books" : {
       "localizations" : {
         "es" : {
@@ -2730,26 +2826,6 @@
         }
       }
     },
-    "Show Less" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar menos"
-          }
-        }
-      }
-    },
-    "Show Recent Chapters" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar capítulos recientes"
-          }
-        }
-      }
-    },
     "Show all %lld days" : {
       "localizations" : {
         "en" : {
@@ -2790,6 +2866,26 @@
         }
       }
     },
+    "Show Less" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menos"
+          }
+        }
+      }
+    },
+    "Show Recent Chapters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar capítulos recientes"
+          }
+        }
+      }
+    },
     "Since %@" : {
       "localizations" : {
         "es" : {
@@ -2806,6 +2902,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pequeño"
+          }
+        }
+      }
+    },
+    "Spanish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Español"
           }
         }
       }
@@ -2866,7 +2972,7 @@
         }
       }
     },
-    "Stop Reading" : {
+    "Stop reading" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2876,7 +2982,7 @@
         }
       }
     },
-    "Stop reading" : {
+    "Stop Reading" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2976,6 +3082,16 @@
         }
       }
     },
+    "this book" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "este libro"
+          }
+        }
+      }
+    },
     "This deletes %@ and %@. It can't be undone." : {
       "localizations" : {
         "en" : {
@@ -3022,7 +3138,7 @@
         }
       }
     },
-    "Tile Size" : {
+    "Tile size" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3032,7 +3148,7 @@
         }
       }
     },
-    "Tile size" : {
+    "Tile Size" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3189,6 +3305,26 @@
         }
       }
     },
+    "What's new in 1.2" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades de la versión 1.2"
+          }
+        }
+      }
+    },
+    "Widgets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets"
+          }
+        }
+      }
+    },
     "Wilderness" : {
       "localizations" : {
         "es" : {
@@ -3290,57 +3426,16 @@
         }
       }
     },
-    "day" : {
+    "Your streak on your Home Screen. Long-press it to add one." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "día"
+            "value" : "Tu racha en la pantalla de inicio. Mantén presionado para añadir uno."
           }
         }
       }
-    },
-    "day streak" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "días de racha"
-          }
-        }
-      }
-    },
-    "days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "días"
-          }
-        }
-      }
-    },
-    "group" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "grupo"
-          }
-        }
-      }
-    },
-    "this book" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "este libro"
-          }
-        }
-      }
-    },
-    "·" : {}
+    }
   },
   "version" : "1.0"
 }
