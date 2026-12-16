@@ -15,7 +15,7 @@ struct BookDetailView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var nextBookPrompt: NextBookPrompt
     @EnvironmentObject var confetti: ConfettiTrigger
-    @AppStorage("selectedTranslation") private var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTranslation") private var selectedTranslation = BibleDefaults.translation()
     @AppStorage("suggestNextBook") private var suggestNextBook = true
     @StateObject private var bible = BibleManager()
     @Query(sort: [SortDescriptor(\CustomGroup.sortOrder), SortDescriptor(\CustomGroup.createdAt)]) private var customGroups: [CustomGroup]
@@ -81,21 +81,21 @@ struct BookDetailView: View {
         let custom = customGroups
             .filter { $0.contains(book.canonicalKey) }
             .map { $0.name }
-        return book.groups + custom
+        return book.groups.map(DisplayName.group) + custom
     }
 
     /// "Group" / "Groups" depending on how many groups the book belongs to.
     private var groupLabel: String {
-        membershipGroups.count > 1 ? "Groups" : "Group"
+        membershipGroups.count > 1 ? String(localized: "Groups") : String(localized: "Group")
     }
 
     /// Full testament name, expanded from the stored abbreviation (e.g. "OT").
     private var testamentName: String {
         switch book.section.trimmingCharacters(in: .whitespaces).uppercased() {
         case "OT", "OLD", "OLD TESTAMENT":
-            return "Old Testament"
+            return String(localized: "Old Testament")
         case "NT", "NEW", "NEW TESTAMENT":
-            return "New Testament"
+            return String(localized: "New Testament")
         default:
             return book.section
         }
@@ -176,9 +176,9 @@ struct BookDetailView: View {
         // New custom group (adds this book to it).
         .sheet(isPresented: $showingNewGroup) {
             GroupNameSheet(
-                title: "New Group",
-                actionTitle: "Create",
-                message: "\(book.name) will be added to the new group.",
+                title: String(localized: "New Group"),
+                actionTitle: String(localized: "Create"),
+                message: String(localized: "\(book.name) will be added to the new group."),
                 existingNames: customGroups.map(\.name)
             ) { name in
                 createGroupAndAdd(named: name)
@@ -225,13 +225,13 @@ struct BookDetailView: View {
                 Image(systemName: "book.closed.fill")
                     .font(.caption)
                     .accessibilityHidden(true)
-                Text("\(book.chapters) \(book.chapters == 1 ? "chapter" : "chapters")")
+                Text("\(book.chapters) chapters")
                 if timesRead > 0 {
                     Text("·")
                     Image(systemName: "checkmark.seal.fill")
                         .font(.caption)
                         .accessibilityHidden(true)
-                    Text("Read \(timesRead) time\(timesRead == 1 ? "" : "s")")
+                    Text("Read \(timesRead) times")
                         .foregroundColor(theme.primary)
                 }
             }
@@ -310,7 +310,7 @@ struct BookDetailView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: isCurrentlyReading ? "checkmark.circle.fill" : "plus.circle")
-                Text(isCurrentlyReading ? "Currently Reading" : "Add to Currently Reading")
+                Text(isCurrentlyReading ? String(localized: "Currently Reading") : String(localized: "Add to Currently Reading"))
             }
             .font(.subheadline.weight(.semibold))
             .foregroundColor(isCurrentlyReading ? theme.accent : theme.textSecondary)
@@ -326,8 +326,8 @@ struct BookDetailView: View {
         }
         .buttonStyle(.plain)
         .animation(.easeInOut(duration: 0.2), value: isCurrentlyReading)
-        .accessibilityLabel(isCurrentlyReading ? "Currently reading" : "Add to Currently Reading")
-        .accessibilityHint(isCurrentlyReading ? "Stops reading this book" : "Starts a reading session")
+        .accessibilityLabel(isCurrentlyReading ? String(localized: "Currently reading") : String(localized: "Add to Currently Reading"))
+        .accessibilityHint(isCurrentlyReading ? String(localized: "Stops reading this book") : String(localized: "Starts a reading session"))
     }
 
     /// Shown after the last chapter of a session is logged and acknowledged.
@@ -448,10 +448,9 @@ struct BookDetailView: View {
     }
 
     private func showLogToast(for record: ReadingRecord, chapter: Int, date: Date) {
-        let when = Calendar.current.isDateInToday(date)
-            ? ""
-            : " for \(date.formatted(date: .abbreviated, time: .shortened))"
-        let message = "Logged \(book.name) \(chapter)\(when)"
+        let message = Calendar.current.isDateInToday(date)
+            ? String(localized: "Logged \(book.name) \(chapter)")
+            : String(localized: "Logged \(book.name) \(chapter) for \(date.formatted(date: .abbreviated, time: .shortened))")
         showToast(message) { undoLog(record) }
     }
 
@@ -482,8 +481,8 @@ struct BookDetailView: View {
                 .accessibilityAddTraits(.isHeader)
 
             Text(isCurrentlyReading
-                 ? "Tap a chapter to log a reading. Chapters read this session are marked."
-                 : "Tap a chapter to log a reading.")
+                 ? String(localized: "Tap a chapter to log a reading. Chapters read this session are marked.")
+                 : String(localized: "Tap a chapter to log a reading."))
                 .font(.caption)
                 .foregroundColor(theme.textSecondary)
 
@@ -559,7 +558,7 @@ struct BookDetailView: View {
                 .padding()
             }
             .background(theme.background.ignoresSafeArea())
-            .navigationTitle(selectedChapter.map { "\(book.name) \($0)" } ?? "Pick a Date and Time")
+            .navigationTitle(selectedChapter.map { "\(book.name) \($0)" } ?? String(localized: "Pick a Date and Time"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -773,7 +772,7 @@ struct BookDetailView: View {
     private func toggleMembership(_ group: CustomGroup) {
         let wasMember = group.contains(book.canonicalKey)
         flipMembership(group)
-        showToast(wasMember ? "Removed from \(group.name)" : "Added to \(group.name)") {
+        showToast(wasMember ? String(localized: "Removed from \(group.name)") : String(localized: "Added to \(group.name)")) {
             flipMembership(group)
         }
     }
@@ -791,7 +790,7 @@ struct BookDetailView: View {
         // Goes last, like groups made in Manage Groups.
         group.sortOrder = (customGroups.map(\.sortOrder).max() ?? -1) + 1
         modelContext.insert(group)
-        showToast("Created \(name) with \(book.name)") {
+        showToast(String(localized: "Created \(name) with \(book.name)")) {
             modelContext.delete(group)
         }
     }
@@ -876,7 +875,7 @@ private struct ChapterSquare: View {
             .animation(.easeInOut(duration: 0.2), value: isSessionRead)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Chapter \(number)")
-            .accessibilityValue(isSessionRead ? "Read this session" : "")
+            .accessibilityValue(isSessionRead ? String(localized: "Read this session") : "")
     }
 }
 
@@ -993,7 +992,7 @@ private struct BookReadingLog: View {
             bookName: { _ in book.name },
             theme: theme,
             showsBookName: false,
-            emptyMessage: "No chapters logged yet. Tap a chapter above to log one."
+            emptyMessage: String(localized: "No chapters logged yet. Tap a chapter above to log one.")
         )
     }
 }

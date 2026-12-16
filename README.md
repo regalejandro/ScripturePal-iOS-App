@@ -16,7 +16,8 @@ ScripturePal helps users build a consistent reading habit by removing the fricti
 
 ### Traditions, Canons & Translations
 - **Three traditions** — Catholic, Orthodox, and Protestant, each with its own accurate book list, ordering, and chapter structure.
-- **Seven translations**, chosen from a single list grouped by tradition (e.g. Douay-Rheims/Knox, NABRE/NRSV-CE, RSV-CE, Jerusalem Bible/RNJB, Orthodox Study Bible, NETS, and the Standard Protestant Canon), each independently modeled rather than treated as interchangeable.
+- **Ten translations** in English and Spanish, chosen from a single list grouped by tradition (e.g. Douay-Rheims/Knox, NABRE/NRSV-CE, RSV-CE, Jerusalem Bible/RNJB, Orthodox Study Bible, NETS, the Standard Protestant Canon, and, in Spanish, Reina-Valera/NVI/LBLA, Biblia de Jerusalén and Biblia Latinoamericana), each independently modeled rather than treated as interchangeable.
+- **Available in English and Spanish** — the interface follows the device language, and the Bible you read is chosen separately, so either interface language can be paired with any translation.
 - **Cross-translation continuity** — reading history, currently-reading status, and custom groups are tracked against a translation-independent book identity, so switching translations never loses progress.
 
 ### Progress & Stats

@@ -13,7 +13,12 @@ struct BibleData: Codable {
 
 struct Translation: Codable {
     let tradition: String
+    /// Language of the book names ("en" or "es"). Absent in older data, which
+    /// is all English.
+    let language: String?
     let books: [Book]
+
+    var languageCode: String { language ?? "en" }
 }
 
 struct Book: Codable, Identifiable {
@@ -36,8 +41,8 @@ extension Book {
     /// Full testament name, expanded from the stored abbreviation (e.g. "OT").
     var testamentLabel: String {
         switch section.trimmingCharacters(in: .whitespaces).uppercased() {
-        case "OT", "OLD", "OLD TESTAMENT": return "Old Testament"
-        case "NT", "NEW", "NEW TESTAMENT": return "New Testament"
+        case "OT", "OLD", "OLD TESTAMENT": return String(localized: "Old Testament")
+        case "NT", "NEW", "NEW TESTAMENT": return String(localized: "New Testament")
         default: return section
         }
     }

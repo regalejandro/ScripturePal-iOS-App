@@ -14,7 +14,7 @@ struct StatsView: View {
     @Query private var records: [ReadingRecord]
     @Query private var completions: [BookCompletion]
     @EnvironmentObject var themeManager: ThemeManager
-    @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTranslation") var selectedTranslation = BibleDefaults.translation()
     @StateObject private var bible = BibleManager()
 
     // Grid dimensions

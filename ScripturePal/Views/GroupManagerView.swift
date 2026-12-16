@@ -14,7 +14,7 @@ import SwiftData
 
 struct GroupManagerView: View {
 
-    @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTranslation") var selectedTranslation = BibleDefaults.translation()
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var themeManager: ThemeManager
     @StateObject private var bible = BibleManager()
@@ -42,7 +42,7 @@ struct GroupManagerView: View {
             Section {
                 ForEach(defaultGroups, id: \.self) { group in
                     NavigationLink(value: DefaultGroupRef(name: group)) {
-                        groupRow(name: group, count: bookCount(forDefault: group))
+                        groupRow(name: DisplayName.group(group), count: bookCount(forDefault: group))
                     }
                 }
             } header: {
@@ -78,7 +78,7 @@ struct GroupManagerView: View {
                     Text("Custom Groups")
                     Spacer()
                     if !customGroups.isEmpty {
-                        Button(isEditingGroups ? "Done" : "Edit") {
+                        Button(isEditingGroups ? String(localized: "Done") : String(localized: "Edit")) {
                             withAnimation { isEditingGroups.toggle() }
                         }
                         .font(.subheadline.weight(.semibold))
@@ -128,15 +128,15 @@ struct GroupManagerView: View {
             pendingOpen = nil
         }) {
             GroupNameSheet(
-                title: "New Group",
-                actionTitle: "Create",
+                title: String(localized: "New Group"),
+                actionTitle: String(localized: "Create"),
                 existingNames: customGroups.map(\.name)
             ) { name in
                 pendingOpen = createGroup(named: name)
             }
         }
         .confirmationDialog(
-            "Delete \(groupPendingDelete?.name ?? "group")?",
+            "Delete \(groupPendingDelete?.name ?? String(localized: "group"))?",
             isPresented: Binding(
                 get: { groupPendingDelete != nil },
                 set: { if !$0 { groupPendingDelete = nil } }
@@ -187,7 +187,7 @@ struct GroupManagerView: View {
                     .foregroundColor(theme.textSecondary.opacity(0.8))
                     .accessibilityHidden(true)
             } else {
-                Text("\(count) \(count == 1 ? "book" : "books")")
+                Text("\(count) books")
                     .font(.caption)
                     .foregroundColor(theme.textSecondary)
             }
@@ -342,7 +342,7 @@ private struct GroupBooksView: View {
 
     private var title: String {
         switch context {
-        case .defaultGroup(let name): return name
+        case .defaultGroup(let name): return DisplayName.group(name)
         case .custom(let group):      return group.name
         }
     }
@@ -368,15 +368,13 @@ private struct GroupBooksView: View {
     private var hiddenNote: String {
         let n = hiddenCount
         guard n > 0 else { return "" }
-        let books = n == 1 ? "book" : "books"
-        let verb = n == 1 ? "isn't" : "aren't"
-        return "\(n) \(books) in this group \(verb) in the current translation, so not shown."
+        return String(localized: "\(n) books in this group aren't in the current translation, so not shown.")
     }
 
     private var emptyMessage: String {
         customGroup != nil
-            ? "No books yet. Add some to choose from this group on the Select tab."
-            : "No books in this group."
+            ? String(localized: "No books yet. Add some to choose from this group on the Select tab.")
+            : String(localized: "No books in this group.")
     }
 
     @ViewBuilder
@@ -470,8 +468,8 @@ private struct GroupBooksView: View {
         .sheet(isPresented: $showingRename) {
             if let group = customGroup {
                 GroupNameSheet(
-                    title: "Rename Group",
-                    actionTitle: "Save",
+                    title: String(localized: "Rename Group"),
+                    actionTitle: String(localized: "Save"),
                     initialName: group.name,
                     existingNames: allCustomGroups.filter { $0 !== group }.map(\.name)
                 ) { name in

@@ -186,7 +186,7 @@
         {
           "id": 19,
           "name": "Esther",
-          "chapters": 16,
+          "chapters": 10,
           "groups": [
             "Historical"
           ],
@@ -448,6 +448,26 @@
         },
         {
           "id": 45,
+          "name": "1 Maccabees",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-maccabees"
+        },
+        {
+          "id": 46,
+          "name": "2 Maccabees",
+          "chapters": 15,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-maccabees"
+        },
+        {
+          "id": 47,
           "name": "Matthew",
           "chapters": 28,
           "groups": [
@@ -457,7 +477,7 @@
           "canonicalKey": "matthew"
         },
         {
-          "id": 46,
+          "id": 48,
           "name": "Mark",
           "chapters": 16,
           "groups": [
@@ -467,7 +487,7 @@
           "canonicalKey": "mark"
         },
         {
-          "id": 47,
+          "id": 49,
           "name": "Luke",
           "chapters": 24,
           "groups": [
@@ -477,7 +497,7 @@
           "canonicalKey": "luke"
         },
         {
-          "id": 48,
+          "id": 50,
           "name": "John",
           "chapters": 21,
           "groups": [
@@ -487,7 +507,7 @@
           "canonicalKey": "john"
         },
         {
-          "id": 49,
+          "id": 51,
           "name": "Acts",
           "chapters": 28,
           "groups": [
@@ -497,7 +517,7 @@
           "canonicalKey": "acts"
         },
         {
-          "id": 50,
+          "id": 52,
           "name": "Romans",
           "chapters": 16,
           "groups": [
@@ -507,7 +527,7 @@
           "canonicalKey": "romans"
         },
         {
-          "id": 51,
+          "id": 53,
           "name": "1 Corinthians",
           "chapters": 16,
           "groups": [
@@ -517,7 +537,7 @@
           "canonicalKey": "1-corinthians"
         },
         {
-          "id": 52,
+          "id": 54,
           "name": "2 Corinthians",
           "chapters": 13,
           "groups": [
@@ -527,7 +547,7 @@
           "canonicalKey": "2-corinthians"
         },
         {
-          "id": 53,
+          "id": 55,
           "name": "Galatians",
           "chapters": 6,
           "groups": [
@@ -537,7 +557,7 @@
           "canonicalKey": "galatians"
         },
         {
-          "id": 54,
+          "id": 56,
           "name": "Ephesians",
           "chapters": 6,
           "groups": [
@@ -547,7 +567,7 @@
           "canonicalKey": "ephesians"
         },
         {
-          "id": 55,
+          "id": 57,
           "name": "Philippians",
           "chapters": 4,
           "groups": [
@@ -557,7 +577,7 @@
           "canonicalKey": "philippians"
         },
         {
-          "id": 56,
+          "id": 58,
           "name": "Colossians",
           "chapters": 4,
           "groups": [
@@ -567,7 +587,7 @@
           "canonicalKey": "colossians"
         },
         {
-          "id": 57,
+          "id": 59,
           "name": "1 Thessalonians",
           "chapters": 5,
           "groups": [
@@ -577,7 +597,7 @@
           "canonicalKey": "1-thessalonians"
         },
         {
-          "id": 58,
+          "id": 60,
           "name": "2 Thessalonians",
           "chapters": 3,
           "groups": [
@@ -587,7 +607,7 @@
           "canonicalKey": "2-thessalonians"
         },
         {
-          "id": 59,
+          "id": 61,
           "name": "1 Timothy",
           "chapters": 6,
           "groups": [
@@ -597,7 +617,7 @@
           "canonicalKey": "1-timothy"
         },
         {
-          "id": 60,
+          "id": 62,
           "name": "2 Timothy",
           "chapters": 4,
           "groups": [
@@ -607,7 +627,7 @@
           "canonicalKey": "2-timothy"
         },
         {
-          "id": 61,
+          "id": 63,
           "name": "Titus",
           "chapters": 3,
           "groups": [
@@ -617,7 +637,7 @@
           "canonicalKey": "titus"
         },
         {
-          "id": 62,
+          "id": 64,
           "name": "Philemon",
           "chapters": 1,
           "groups": [
@@ -627,7 +647,7 @@
           "canonicalKey": "philemon"
         },
         {
-          "id": 63,
+          "id": 65,
           "name": "Hebrews",
           "chapters": 13,
           "groups": [
@@ -637,7 +657,7 @@
           "canonicalKey": "hebrews"
         },
         {
-          "id": 64,
+          "id": 66,
           "name": "James",
           "chapters": 5,
           "groups": [
@@ -647,7 +667,7 @@
           "canonicalKey": "james"
         },
         {
-          "id": 65,
+          "id": 67,
           "name": "1 Peter",
           "chapters": 5,
           "groups": [
@@ -657,7 +677,7 @@
           "canonicalKey": "1-peter"
         },
         {
-          "id": 66,
+          "id": 68,
           "name": "2 Peter",
           "chapters": 3,
           "groups": [
@@ -667,7 +687,7 @@
           "canonicalKey": "2-peter"
         },
         {
-          "id": 67,
+          "id": 69,
           "name": "1 John",
           "chapters": 5,
           "groups": [
@@ -677,7 +697,7 @@
           "canonicalKey": "1-john"
         },
         {
-          "id": 68,
+          "id": 70,
           "name": "2 John",
           "chapters": 1,
           "groups": [
@@ -687,7 +707,7 @@
           "canonicalKey": "2-john"
         },
         {
-          "id": 69,
+          "id": 71,
           "name": "3 John",
           "chapters": 1,
           "groups": [
@@ -697,7 +717,7 @@
           "canonicalKey": "3-john"
         },
         {
-          "id": 70,
+          "id": 72,
           "name": "Jude",
           "chapters": 1,
           "groups": [
@@ -707,7 +727,7 @@
           "canonicalKey": "jude"
         },
         {
-          "id": 71,
+          "id": 73,
           "name": "Revelation",
           "chapters": 22,
           "groups": [
@@ -2633,6 +2653,26 @@
         },
         {
           "id": 45,
+          "name": "1 Machabees",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-maccabees"
+        },
+        {
+          "id": 46,
+          "name": "2 Machabees",
+          "chapters": 15,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-maccabees"
+        },
+        {
+          "id": 47,
           "name": "Matthew",
           "chapters": 28,
           "groups": [
@@ -2642,7 +2682,7 @@
           "canonicalKey": "matthew"
         },
         {
-          "id": 46,
+          "id": 48,
           "name": "Mark",
           "chapters": 16,
           "groups": [
@@ -2652,7 +2692,7 @@
           "canonicalKey": "mark"
         },
         {
-          "id": 47,
+          "id": 49,
           "name": "Luke",
           "chapters": 24,
           "groups": [
@@ -2662,7 +2702,7 @@
           "canonicalKey": "luke"
         },
         {
-          "id": 48,
+          "id": 50,
           "name": "John",
           "chapters": 21,
           "groups": [
@@ -2672,7 +2712,7 @@
           "canonicalKey": "john"
         },
         {
-          "id": 49,
+          "id": 51,
           "name": "Acts",
           "chapters": 28,
           "groups": [
@@ -2682,7 +2722,7 @@
           "canonicalKey": "acts"
         },
         {
-          "id": 50,
+          "id": 52,
           "name": "Romans",
           "chapters": 16,
           "groups": [
@@ -2692,7 +2732,7 @@
           "canonicalKey": "romans"
         },
         {
-          "id": 51,
+          "id": 53,
           "name": "1 Corinthians",
           "chapters": 16,
           "groups": [
@@ -2702,7 +2742,7 @@
           "canonicalKey": "1-corinthians"
         },
         {
-          "id": 52,
+          "id": 54,
           "name": "2 Corinthians",
           "chapters": 13,
           "groups": [
@@ -2712,7 +2752,7 @@
           "canonicalKey": "2-corinthians"
         },
         {
-          "id": 53,
+          "id": 55,
           "name": "Galatians",
           "chapters": 6,
           "groups": [
@@ -2722,7 +2762,7 @@
           "canonicalKey": "galatians"
         },
         {
-          "id": 54,
+          "id": 56,
           "name": "Ephesians",
           "chapters": 6,
           "groups": [
@@ -2732,7 +2772,7 @@
           "canonicalKey": "ephesians"
         },
         {
-          "id": 55,
+          "id": 57,
           "name": "Philippians",
           "chapters": 4,
           "groups": [
@@ -2742,7 +2782,7 @@
           "canonicalKey": "philippians"
         },
         {
-          "id": 56,
+          "id": 58,
           "name": "Colossians",
           "chapters": 4,
           "groups": [
@@ -2752,7 +2792,7 @@
           "canonicalKey": "colossians"
         },
         {
-          "id": 57,
+          "id": 59,
           "name": "1 Thessalonians",
           "chapters": 5,
           "groups": [
@@ -2762,7 +2802,7 @@
           "canonicalKey": "1-thessalonians"
         },
         {
-          "id": 58,
+          "id": 60,
           "name": "2 Thessalonians",
           "chapters": 3,
           "groups": [
@@ -2772,7 +2812,7 @@
           "canonicalKey": "2-thessalonians"
         },
         {
-          "id": 59,
+          "id": 61,
           "name": "1 Timothy",
           "chapters": 6,
           "groups": [
@@ -2782,7 +2822,7 @@
           "canonicalKey": "1-timothy"
         },
         {
-          "id": 60,
+          "id": 62,
           "name": "2 Timothy",
           "chapters": 4,
           "groups": [
@@ -2792,7 +2832,7 @@
           "canonicalKey": "2-timothy"
         },
         {
-          "id": 61,
+          "id": 63,
           "name": "Titus",
           "chapters": 3,
           "groups": [
@@ -2802,7 +2842,7 @@
           "canonicalKey": "titus"
         },
         {
-          "id": 62,
+          "id": 64,
           "name": "Philemon",
           "chapters": 1,
           "groups": [
@@ -2812,7 +2852,7 @@
           "canonicalKey": "philemon"
         },
         {
-          "id": 63,
+          "id": 65,
           "name": "Hebrews",
           "chapters": 13,
           "groups": [
@@ -2822,7 +2862,7 @@
           "canonicalKey": "hebrews"
         },
         {
-          "id": 64,
+          "id": 66,
           "name": "James",
           "chapters": 5,
           "groups": [
@@ -2832,7 +2872,7 @@
           "canonicalKey": "james"
         },
         {
-          "id": 65,
+          "id": 67,
           "name": "1 Peter",
           "chapters": 5,
           "groups": [
@@ -2842,7 +2882,7 @@
           "canonicalKey": "1-peter"
         },
         {
-          "id": 66,
+          "id": 68,
           "name": "2 Peter",
           "chapters": 3,
           "groups": [
@@ -2852,7 +2892,7 @@
           "canonicalKey": "2-peter"
         },
         {
-          "id": 67,
+          "id": 69,
           "name": "1 John",
           "chapters": 5,
           "groups": [
@@ -2862,7 +2902,7 @@
           "canonicalKey": "1-john"
         },
         {
-          "id": 68,
+          "id": 70,
           "name": "2 John",
           "chapters": 1,
           "groups": [
@@ -2872,7 +2912,7 @@
           "canonicalKey": "2-john"
         },
         {
-          "id": 69,
+          "id": 71,
           "name": "3 John",
           "chapters": 1,
           "groups": [
@@ -2882,7 +2922,7 @@
           "canonicalKey": "3-john"
         },
         {
-          "id": 70,
+          "id": 72,
           "name": "Jude",
           "chapters": 1,
           "groups": [
@@ -2892,7 +2932,7 @@
           "canonicalKey": "jude"
         },
         {
-          "id": 71,
+          "id": 73,
           "name": "Apocalypse",
           "chapters": 22,
           "groups": [
@@ -3089,7 +3129,7 @@
         {
           "id": 19,
           "name": "Esther",
-          "chapters": 16,
+          "chapters": 10,
           "groups": [
             "Historical"
           ],
@@ -3098,6 +3138,26 @@
         },
         {
           "id": 20,
+          "name": "1 Maccabees",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-maccabees"
+        },
+        {
+          "id": 21,
+          "name": "2 Maccabees",
+          "chapters": 15,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-maccabees"
+        },
+        {
+          "id": 22,
           "name": "Job",
           "chapters": 42,
           "groups": [
@@ -3107,7 +3167,7 @@
           "canonicalKey": "job"
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "Psalms",
           "chapters": 150,
           "groups": [
@@ -3117,7 +3177,7 @@
           "canonicalKey": "psalms"
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "Proverbs",
           "chapters": 31,
           "groups": [
@@ -3127,7 +3187,7 @@
           "canonicalKey": "proverbs"
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "Ecclesiastes",
           "chapters": 12,
           "groups": [
@@ -3137,7 +3197,7 @@
           "canonicalKey": "ecclesiastes"
         },
         {
-          "id": 24,
+          "id": 26,
           "name": "Song of Songs",
           "chapters": 8,
           "groups": [
@@ -3147,7 +3207,7 @@
           "canonicalKey": "song-of-songs"
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "Wisdom",
           "chapters": 19,
           "groups": [
@@ -3158,7 +3218,7 @@
           "canonicalKey": "wisdom"
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "Sirach",
           "chapters": 51,
           "groups": [
@@ -3169,7 +3229,7 @@
           "canonicalKey": "sirach"
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "Isaiah",
           "chapters": 66,
           "groups": [
@@ -3179,7 +3239,7 @@
           "canonicalKey": "isaiah"
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "Jeremiah",
           "chapters": 52,
           "groups": [
@@ -3189,7 +3249,7 @@
           "canonicalKey": "jeremiah"
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "Lamentations",
           "chapters": 5,
           "groups": [
@@ -3199,7 +3259,7 @@
           "canonicalKey": "lamentations"
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "Baruch",
           "chapters": 6,
           "groups": [
@@ -3210,7 +3270,7 @@
           "canonicalKey": "baruch"
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "Ezekiel",
           "chapters": 48,
           "groups": [
@@ -3220,7 +3280,7 @@
           "canonicalKey": "ezekiel"
         },
         {
-          "id": 32,
+          "id": 34,
           "name": "Daniel",
           "chapters": 14,
           "groups": [
@@ -3230,7 +3290,7 @@
           "canonicalKey": "daniel"
         },
         {
-          "id": 33,
+          "id": 35,
           "name": "Hosea",
           "chapters": 14,
           "groups": [
@@ -3240,9 +3300,9 @@
           "canonicalKey": "hosea"
         },
         {
-          "id": 34,
+          "id": 36,
           "name": "Joel",
-          "chapters": 3,
+          "chapters": 4,
           "groups": [
             "Prophets"
           ],
@@ -3250,7 +3310,7 @@
           "canonicalKey": "joel"
         },
         {
-          "id": 35,
+          "id": 37,
           "name": "Amos",
           "chapters": 9,
           "groups": [
@@ -3260,7 +3320,7 @@
           "canonicalKey": "amos"
         },
         {
-          "id": 36,
+          "id": 38,
           "name": "Obadiah",
           "chapters": 1,
           "groups": [
@@ -3270,7 +3330,7 @@
           "canonicalKey": "obadiah"
         },
         {
-          "id": 37,
+          "id": 39,
           "name": "Jonah",
           "chapters": 4,
           "groups": [
@@ -3280,7 +3340,7 @@
           "canonicalKey": "jonah"
         },
         {
-          "id": 38,
+          "id": 40,
           "name": "Micah",
           "chapters": 7,
           "groups": [
@@ -3290,7 +3350,7 @@
           "canonicalKey": "micah"
         },
         {
-          "id": 39,
+          "id": 41,
           "name": "Nahum",
           "chapters": 3,
           "groups": [
@@ -3300,7 +3360,7 @@
           "canonicalKey": "nahum"
         },
         {
-          "id": 40,
+          "id": 42,
           "name": "Habakkuk",
           "chapters": 3,
           "groups": [
@@ -3310,7 +3370,7 @@
           "canonicalKey": "habakkuk"
         },
         {
-          "id": 41,
+          "id": 43,
           "name": "Zephaniah",
           "chapters": 3,
           "groups": [
@@ -3320,7 +3380,7 @@
           "canonicalKey": "zephaniah"
         },
         {
-          "id": 42,
+          "id": 44,
           "name": "Haggai",
           "chapters": 2,
           "groups": [
@@ -3330,7 +3390,7 @@
           "canonicalKey": "haggai"
         },
         {
-          "id": 43,
+          "id": 45,
           "name": "Zechariah",
           "chapters": 14,
           "groups": [
@@ -3340,9 +3400,9 @@
           "canonicalKey": "zechariah"
         },
         {
-          "id": 44,
+          "id": 46,
           "name": "Malachi",
-          "chapters": 4,
+          "chapters": 3,
           "groups": [
             "Prophets"
           ],
@@ -3350,7 +3410,7 @@
           "canonicalKey": "malachi"
         },
         {
-          "id": 45,
+          "id": 47,
           "name": "Matthew",
           "chapters": 28,
           "groups": [
@@ -3360,7 +3420,7 @@
           "canonicalKey": "matthew"
         },
         {
-          "id": 46,
+          "id": 48,
           "name": "Mark",
           "chapters": 16,
           "groups": [
@@ -3370,7 +3430,7 @@
           "canonicalKey": "mark"
         },
         {
-          "id": 47,
+          "id": 49,
           "name": "Luke",
           "chapters": 24,
           "groups": [
@@ -3380,7 +3440,7 @@
           "canonicalKey": "luke"
         },
         {
-          "id": 48,
+          "id": 50,
           "name": "John",
           "chapters": 21,
           "groups": [
@@ -3390,7 +3450,7 @@
           "canonicalKey": "john"
         },
         {
-          "id": 49,
+          "id": 51,
           "name": "Acts",
           "chapters": 28,
           "groups": [
@@ -3400,7 +3460,7 @@
           "canonicalKey": "acts"
         },
         {
-          "id": 50,
+          "id": 52,
           "name": "Romans",
           "chapters": 16,
           "groups": [
@@ -3410,7 +3470,7 @@
           "canonicalKey": "romans"
         },
         {
-          "id": 51,
+          "id": 53,
           "name": "1 Corinthians",
           "chapters": 16,
           "groups": [
@@ -3420,7 +3480,7 @@
           "canonicalKey": "1-corinthians"
         },
         {
-          "id": 52,
+          "id": 54,
           "name": "2 Corinthians",
           "chapters": 13,
           "groups": [
@@ -3430,7 +3490,7 @@
           "canonicalKey": "2-corinthians"
         },
         {
-          "id": 53,
+          "id": 55,
           "name": "Galatians",
           "chapters": 6,
           "groups": [
@@ -3440,7 +3500,7 @@
           "canonicalKey": "galatians"
         },
         {
-          "id": 54,
+          "id": 56,
           "name": "Ephesians",
           "chapters": 6,
           "groups": [
@@ -3450,7 +3510,7 @@
           "canonicalKey": "ephesians"
         },
         {
-          "id": 55,
+          "id": 57,
           "name": "Philippians",
           "chapters": 4,
           "groups": [
@@ -3460,7 +3520,7 @@
           "canonicalKey": "philippians"
         },
         {
-          "id": 56,
+          "id": 58,
           "name": "Colossians",
           "chapters": 4,
           "groups": [
@@ -3470,7 +3530,7 @@
           "canonicalKey": "colossians"
         },
         {
-          "id": 57,
+          "id": 59,
           "name": "1 Thessalonians",
           "chapters": 5,
           "groups": [
@@ -3480,7 +3540,7 @@
           "canonicalKey": "1-thessalonians"
         },
         {
-          "id": 58,
+          "id": 60,
           "name": "2 Thessalonians",
           "chapters": 3,
           "groups": [
@@ -3490,7 +3550,7 @@
           "canonicalKey": "2-thessalonians"
         },
         {
-          "id": 59,
+          "id": 61,
           "name": "1 Timothy",
           "chapters": 6,
           "groups": [
@@ -3500,7 +3560,7 @@
           "canonicalKey": "1-timothy"
         },
         {
-          "id": 60,
+          "id": 62,
           "name": "2 Timothy",
           "chapters": 4,
           "groups": [
@@ -3510,7 +3570,7 @@
           "canonicalKey": "2-timothy"
         },
         {
-          "id": 61,
+          "id": 63,
           "name": "Titus",
           "chapters": 3,
           "groups": [
@@ -3520,7 +3580,7 @@
           "canonicalKey": "titus"
         },
         {
-          "id": 62,
+          "id": 64,
           "name": "Philemon",
           "chapters": 1,
           "groups": [
@@ -3530,7 +3590,7 @@
           "canonicalKey": "philemon"
         },
         {
-          "id": 63,
+          "id": 65,
           "name": "Hebrews",
           "chapters": 13,
           "groups": [
@@ -3540,7 +3600,7 @@
           "canonicalKey": "hebrews"
         },
         {
-          "id": 64,
+          "id": 66,
           "name": "James",
           "chapters": 5,
           "groups": [
@@ -3550,7 +3610,7 @@
           "canonicalKey": "james"
         },
         {
-          "id": 65,
+          "id": 67,
           "name": "1 Peter",
           "chapters": 5,
           "groups": [
@@ -3560,7 +3620,7 @@
           "canonicalKey": "1-peter"
         },
         {
-          "id": 66,
+          "id": 68,
           "name": "2 Peter",
           "chapters": 3,
           "groups": [
@@ -3570,7 +3630,7 @@
           "canonicalKey": "2-peter"
         },
         {
-          "id": 67,
+          "id": 69,
           "name": "1 John",
           "chapters": 5,
           "groups": [
@@ -3580,7 +3640,7 @@
           "canonicalKey": "1-john"
         },
         {
-          "id": 68,
+          "id": 70,
           "name": "2 John",
           "chapters": 1,
           "groups": [
@@ -3590,7 +3650,7 @@
           "canonicalKey": "2-john"
         },
         {
-          "id": 69,
+          "id": 71,
           "name": "3 John",
           "chapters": 1,
           "groups": [
@@ -3600,7 +3660,7 @@
           "canonicalKey": "3-john"
         },
         {
-          "id": 70,
+          "id": 72,
           "name": "Jude",
           "chapters": 1,
           "groups": [
@@ -3610,7 +3670,7 @@
           "canonicalKey": "jude"
         },
         {
-          "id": 71,
+          "id": 73,
           "name": "Revelation",
           "chapters": 22,
           "groups": [
@@ -3807,7 +3867,7 @@
         {
           "id": 19,
           "name": "Esther",
-          "chapters": 16,
+          "chapters": 10,
           "groups": [
             "Historical"
           ],
@@ -3816,6 +3876,26 @@
         },
         {
           "id": 20,
+          "name": "1 Maccabees",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-maccabees"
+        },
+        {
+          "id": 21,
+          "name": "2 Maccabees",
+          "chapters": 15,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-maccabees"
+        },
+        {
+          "id": 22,
           "name": "Job",
           "chapters": 42,
           "groups": [
@@ -3825,7 +3905,7 @@
           "canonicalKey": "job"
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "Psalms",
           "chapters": 150,
           "groups": [
@@ -3835,7 +3915,7 @@
           "canonicalKey": "psalms"
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "Proverbs",
           "chapters": 31,
           "groups": [
@@ -3845,7 +3925,7 @@
           "canonicalKey": "proverbs"
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "Ecclesiastes",
           "chapters": 12,
           "groups": [
@@ -3855,7 +3935,7 @@
           "canonicalKey": "ecclesiastes"
         },
         {
-          "id": 24,
+          "id": 26,
           "name": "Song of Songs",
           "chapters": 8,
           "groups": [
@@ -3865,7 +3945,7 @@
           "canonicalKey": "song-of-songs"
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "Wisdom",
           "chapters": 19,
           "groups": [
@@ -3876,7 +3956,7 @@
           "canonicalKey": "wisdom"
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "Ecclesiasticus",
           "chapters": 51,
           "groups": [
@@ -3887,7 +3967,7 @@
           "canonicalKey": "sirach"
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "Isaiah",
           "chapters": 66,
           "groups": [
@@ -3897,7 +3977,7 @@
           "canonicalKey": "isaiah"
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "Jeremiah",
           "chapters": 52,
           "groups": [
@@ -3907,7 +3987,7 @@
           "canonicalKey": "jeremiah"
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "Lamentations",
           "chapters": 5,
           "groups": [
@@ -3917,7 +3997,7 @@
           "canonicalKey": "lamentations"
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "Baruch",
           "chapters": 6,
           "groups": [
@@ -3928,7 +4008,7 @@
           "canonicalKey": "baruch"
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "Ezekiel",
           "chapters": 48,
           "groups": [
@@ -3938,7 +4018,7 @@
           "canonicalKey": "ezekiel"
         },
         {
-          "id": 32,
+          "id": 34,
           "name": "Daniel",
           "chapters": 14,
           "groups": [
@@ -3948,7 +4028,7 @@
           "canonicalKey": "daniel"
         },
         {
-          "id": 33,
+          "id": 35,
           "name": "Hosea",
           "chapters": 14,
           "groups": [
@@ -3958,9 +4038,9 @@
           "canonicalKey": "hosea"
         },
         {
-          "id": 34,
+          "id": 36,
           "name": "Joel",
-          "chapters": 3,
+          "chapters": 4,
           "groups": [
             "Prophets"
           ],
@@ -3968,7 +4048,7 @@
           "canonicalKey": "joel"
         },
         {
-          "id": 35,
+          "id": 37,
           "name": "Amos",
           "chapters": 9,
           "groups": [
@@ -3978,7 +4058,7 @@
           "canonicalKey": "amos"
         },
         {
-          "id": 36,
+          "id": 38,
           "name": "Obadiah",
           "chapters": 1,
           "groups": [
@@ -3988,7 +4068,7 @@
           "canonicalKey": "obadiah"
         },
         {
-          "id": 37,
+          "id": 39,
           "name": "Jonah",
           "chapters": 4,
           "groups": [
@@ -3998,7 +4078,7 @@
           "canonicalKey": "jonah"
         },
         {
-          "id": 38,
+          "id": 40,
           "name": "Micah",
           "chapters": 7,
           "groups": [
@@ -4008,7 +4088,7 @@
           "canonicalKey": "micah"
         },
         {
-          "id": 39,
+          "id": 41,
           "name": "Nahum",
           "chapters": 3,
           "groups": [
@@ -4018,7 +4098,7 @@
           "canonicalKey": "nahum"
         },
         {
-          "id": 40,
+          "id": 42,
           "name": "Habakkuk",
           "chapters": 3,
           "groups": [
@@ -4028,7 +4108,7 @@
           "canonicalKey": "habakkuk"
         },
         {
-          "id": 41,
+          "id": 43,
           "name": "Zephaniah",
           "chapters": 3,
           "groups": [
@@ -4038,7 +4118,7 @@
           "canonicalKey": "zephaniah"
         },
         {
-          "id": 42,
+          "id": 44,
           "name": "Haggai",
           "chapters": 2,
           "groups": [
@@ -4048,7 +4128,7 @@
           "canonicalKey": "haggai"
         },
         {
-          "id": 43,
+          "id": 45,
           "name": "Zechariah",
           "chapters": 14,
           "groups": [
@@ -4058,9 +4138,9 @@
           "canonicalKey": "zechariah"
         },
         {
-          "id": 44,
+          "id": 46,
           "name": "Malachi",
-          "chapters": 4,
+          "chapters": 3,
           "groups": [
             "Prophets"
           ],
@@ -4068,7 +4148,7 @@
           "canonicalKey": "malachi"
         },
         {
-          "id": 45,
+          "id": 47,
           "name": "Matthew",
           "chapters": 28,
           "groups": [
@@ -4078,7 +4158,7 @@
           "canonicalKey": "matthew"
         },
         {
-          "id": 46,
+          "id": 48,
           "name": "Mark",
           "chapters": 16,
           "groups": [
@@ -4088,7 +4168,7 @@
           "canonicalKey": "mark"
         },
         {
-          "id": 47,
+          "id": 49,
           "name": "Luke",
           "chapters": 24,
           "groups": [
@@ -4098,7 +4178,7 @@
           "canonicalKey": "luke"
         },
         {
-          "id": 48,
+          "id": 50,
           "name": "John",
           "chapters": 21,
           "groups": [
@@ -4108,7 +4188,7 @@
           "canonicalKey": "john"
         },
         {
-          "id": 49,
+          "id": 51,
           "name": "Acts",
           "chapters": 28,
           "groups": [
@@ -4118,7 +4198,7 @@
           "canonicalKey": "acts"
         },
         {
-          "id": 50,
+          "id": 52,
           "name": "Romans",
           "chapters": 16,
           "groups": [
@@ -4128,7 +4208,7 @@
           "canonicalKey": "romans"
         },
         {
-          "id": 51,
+          "id": 53,
           "name": "1 Corinthians",
           "chapters": 16,
           "groups": [
@@ -4138,7 +4218,7 @@
           "canonicalKey": "1-corinthians"
         },
         {
-          "id": 52,
+          "id": 54,
           "name": "2 Corinthians",
           "chapters": 13,
           "groups": [
@@ -4148,7 +4228,7 @@
           "canonicalKey": "2-corinthians"
         },
         {
-          "id": 53,
+          "id": 55,
           "name": "Galatians",
           "chapters": 6,
           "groups": [
@@ -4158,7 +4238,7 @@
           "canonicalKey": "galatians"
         },
         {
-          "id": 54,
+          "id": 56,
           "name": "Ephesians",
           "chapters": 6,
           "groups": [
@@ -4168,7 +4248,7 @@
           "canonicalKey": "ephesians"
         },
         {
-          "id": 55,
+          "id": 57,
           "name": "Philippians",
           "chapters": 4,
           "groups": [
@@ -4178,7 +4258,7 @@
           "canonicalKey": "philippians"
         },
         {
-          "id": 56,
+          "id": 58,
           "name": "Colossians",
           "chapters": 4,
           "groups": [
@@ -4188,7 +4268,7 @@
           "canonicalKey": "colossians"
         },
         {
-          "id": 57,
+          "id": 59,
           "name": "1 Thessalonians",
           "chapters": 5,
           "groups": [
@@ -4198,7 +4278,7 @@
           "canonicalKey": "1-thessalonians"
         },
         {
-          "id": 58,
+          "id": 60,
           "name": "2 Thessalonians",
           "chapters": 3,
           "groups": [
@@ -4208,7 +4288,7 @@
           "canonicalKey": "2-thessalonians"
         },
         {
-          "id": 59,
+          "id": 61,
           "name": "1 Timothy",
           "chapters": 6,
           "groups": [
@@ -4218,7 +4298,7 @@
           "canonicalKey": "1-timothy"
         },
         {
-          "id": 60,
+          "id": 62,
           "name": "2 Timothy",
           "chapters": 4,
           "groups": [
@@ -4228,7 +4308,7 @@
           "canonicalKey": "2-timothy"
         },
         {
-          "id": 61,
+          "id": 63,
           "name": "Titus",
           "chapters": 3,
           "groups": [
@@ -4238,7 +4318,7 @@
           "canonicalKey": "titus"
         },
         {
-          "id": 62,
+          "id": 64,
           "name": "Philemon",
           "chapters": 1,
           "groups": [
@@ -4248,7 +4328,7 @@
           "canonicalKey": "philemon"
         },
         {
-          "id": 63,
+          "id": 65,
           "name": "Hebrews",
           "chapters": 13,
           "groups": [
@@ -4258,7 +4338,7 @@
           "canonicalKey": "hebrews"
         },
         {
-          "id": 64,
+          "id": 66,
           "name": "James",
           "chapters": 5,
           "groups": [
@@ -4268,7 +4348,7 @@
           "canonicalKey": "james"
         },
         {
-          "id": 65,
+          "id": 67,
           "name": "1 Peter",
           "chapters": 5,
           "groups": [
@@ -4278,7 +4358,7 @@
           "canonicalKey": "1-peter"
         },
         {
-          "id": 66,
+          "id": 68,
           "name": "2 Peter",
           "chapters": 3,
           "groups": [
@@ -4288,7 +4368,7 @@
           "canonicalKey": "2-peter"
         },
         {
-          "id": 67,
+          "id": 69,
           "name": "1 John",
           "chapters": 5,
           "groups": [
@@ -4298,7 +4378,7 @@
           "canonicalKey": "1-john"
         },
         {
-          "id": 68,
+          "id": 70,
           "name": "2 John",
           "chapters": 1,
           "groups": [
@@ -4308,7 +4388,7 @@
           "canonicalKey": "2-john"
         },
         {
-          "id": 69,
+          "id": 71,
           "name": "3 John",
           "chapters": 1,
           "groups": [
@@ -4318,7 +4398,7 @@
           "canonicalKey": "3-john"
         },
         {
-          "id": 70,
+          "id": 72,
           "name": "Jude",
           "chapters": 1,
           "groups": [
@@ -4328,7 +4408,7 @@
           "canonicalKey": "jude"
         },
         {
-          "id": 71,
+          "id": 73,
           "name": "Revelation",
           "chapters": 22,
           "groups": [
@@ -5100,6 +5180,2150 @@
         {
           "id": 76,
           "name": "Revelation",
+          "chapters": 22,
+          "groups": [
+            "Prophecy"
+          ],
+          "section": "NT",
+          "canonicalKey": "revelation"
+        }
+      ]
+    },
+    "Reina-Valera/NVI/LBLA": {
+      "tradition": "Protestant",
+      "language": "es",
+      "books": [
+        {
+          "id": 1,
+          "name": "Génesis",
+          "chapters": 50,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "genesis"
+        },
+        {
+          "id": 2,
+          "name": "Éxodo",
+          "chapters": 40,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "exodus"
+        },
+        {
+          "id": 3,
+          "name": "Levítico",
+          "chapters": 27,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "leviticus"
+        },
+        {
+          "id": 4,
+          "name": "Números",
+          "chapters": 36,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "numbers"
+        },
+        {
+          "id": 5,
+          "name": "Deuteronomio",
+          "chapters": 34,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "deuteronomy"
+        },
+        {
+          "id": 6,
+          "name": "Josué",
+          "chapters": 24,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "joshua"
+        },
+        {
+          "id": 7,
+          "name": "Jueces",
+          "chapters": 21,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "judges"
+        },
+        {
+          "id": 8,
+          "name": "Rut",
+          "chapters": 4,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "ruth"
+        },
+        {
+          "id": 9,
+          "name": "1 Samuel",
+          "chapters": 31,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-samuel"
+        },
+        {
+          "id": 10,
+          "name": "2 Samuel",
+          "chapters": 24,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-samuel"
+        },
+        {
+          "id": 11,
+          "name": "1 Reyes",
+          "chapters": 22,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-kings"
+        },
+        {
+          "id": 12,
+          "name": "2 Reyes",
+          "chapters": 25,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-kings"
+        },
+        {
+          "id": 13,
+          "name": "1 Crónicas",
+          "chapters": 29,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-chronicles"
+        },
+        {
+          "id": 14,
+          "name": "2 Crónicas",
+          "chapters": 36,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-chronicles"
+        },
+        {
+          "id": 15,
+          "name": "Esdras",
+          "chapters": 10,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "ezra"
+        },
+        {
+          "id": 16,
+          "name": "Nehemías",
+          "chapters": 13,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "nehemiah"
+        },
+        {
+          "id": 17,
+          "name": "Ester",
+          "chapters": 10,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "esther"
+        },
+        {
+          "id": 18,
+          "name": "Job",
+          "chapters": 42,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "job"
+        },
+        {
+          "id": 19,
+          "name": "Salmos",
+          "chapters": 150,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "psalms"
+        },
+        {
+          "id": 20,
+          "name": "Proverbios",
+          "chapters": 31,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "proverbs"
+        },
+        {
+          "id": 21,
+          "name": "Eclesiastés",
+          "chapters": 12,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "ecclesiastes"
+        },
+        {
+          "id": 22,
+          "name": "Cantares",
+          "chapters": 8,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "song-of-songs"
+        },
+        {
+          "id": 23,
+          "name": "Isaías",
+          "chapters": 66,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "isaiah"
+        },
+        {
+          "id": 24,
+          "name": "Jeremías",
+          "chapters": 52,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "jeremiah"
+        },
+        {
+          "id": 25,
+          "name": "Lamentaciones",
+          "chapters": 5,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "lamentations"
+        },
+        {
+          "id": 26,
+          "name": "Ezequiel",
+          "chapters": 48,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "ezekiel"
+        },
+        {
+          "id": 27,
+          "name": "Daniel",
+          "chapters": 12,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "daniel"
+        },
+        {
+          "id": 28,
+          "name": "Oseas",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "hosea"
+        },
+        {
+          "id": 29,
+          "name": "Joel",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "joel"
+        },
+        {
+          "id": 30,
+          "name": "Amós",
+          "chapters": 9,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "amos"
+        },
+        {
+          "id": 31,
+          "name": "Abdías",
+          "chapters": 1,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "obadiah"
+        },
+        {
+          "id": 32,
+          "name": "Jonás",
+          "chapters": 4,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "jonah"
+        },
+        {
+          "id": 33,
+          "name": "Miqueas",
+          "chapters": 7,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "micah"
+        },
+        {
+          "id": 34,
+          "name": "Nahúm",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "nahum"
+        },
+        {
+          "id": 35,
+          "name": "Habacuc",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "habakkuk"
+        },
+        {
+          "id": 36,
+          "name": "Sofonías",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "zephaniah"
+        },
+        {
+          "id": 37,
+          "name": "Hageo",
+          "chapters": 2,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "haggai"
+        },
+        {
+          "id": 38,
+          "name": "Zacarías",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "zechariah"
+        },
+        {
+          "id": 39,
+          "name": "Malaquías",
+          "chapters": 4,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "malachi"
+        },
+        {
+          "id": 40,
+          "name": "Mateo",
+          "chapters": 28,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "matthew"
+        },
+        {
+          "id": 41,
+          "name": "Marcos",
+          "chapters": 16,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "mark"
+        },
+        {
+          "id": 42,
+          "name": "Lucas",
+          "chapters": 24,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "luke"
+        },
+        {
+          "id": 43,
+          "name": "Juan",
+          "chapters": 21,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "john"
+        },
+        {
+          "id": 44,
+          "name": "Hechos",
+          "chapters": 28,
+          "groups": [
+            "Historical"
+          ],
+          "section": "NT",
+          "canonicalKey": "acts"
+        },
+        {
+          "id": 45,
+          "name": "Romanos",
+          "chapters": 16,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "romans"
+        },
+        {
+          "id": 46,
+          "name": "1 Corintios",
+          "chapters": 16,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-corinthians"
+        },
+        {
+          "id": 47,
+          "name": "2 Corintios",
+          "chapters": 13,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-corinthians"
+        },
+        {
+          "id": 48,
+          "name": "Gálatas",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "galatians"
+        },
+        {
+          "id": 49,
+          "name": "Efesios",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "ephesians"
+        },
+        {
+          "id": 50,
+          "name": "Filipenses",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "philippians"
+        },
+        {
+          "id": 51,
+          "name": "Colosenses",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "colossians"
+        },
+        {
+          "id": 52,
+          "name": "1 Tesalonicenses",
+          "chapters": 5,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-thessalonians"
+        },
+        {
+          "id": 53,
+          "name": "2 Tesalonicenses",
+          "chapters": 3,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-thessalonians"
+        },
+        {
+          "id": 54,
+          "name": "1 Timoteo",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-timothy"
+        },
+        {
+          "id": 55,
+          "name": "2 Timoteo",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-timothy"
+        },
+        {
+          "id": 56,
+          "name": "Tito",
+          "chapters": 3,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "titus"
+        },
+        {
+          "id": 57,
+          "name": "Filemón",
+          "chapters": 1,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "philemon"
+        },
+        {
+          "id": 58,
+          "name": "Hebreos",
+          "chapters": 13,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "hebrews"
+        },
+        {
+          "id": 59,
+          "name": "Santiago",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "james"
+        },
+        {
+          "id": 60,
+          "name": "1 Pedro",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-peter"
+        },
+        {
+          "id": 61,
+          "name": "2 Pedro",
+          "chapters": 3,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-peter"
+        },
+        {
+          "id": 62,
+          "name": "1 Juan",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-john"
+        },
+        {
+          "id": 63,
+          "name": "2 Juan",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-john"
+        },
+        {
+          "id": 64,
+          "name": "3 Juan",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "3-john"
+        },
+        {
+          "id": 65,
+          "name": "Judas",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "jude"
+        },
+        {
+          "id": 66,
+          "name": "Apocalipsis",
+          "chapters": 22,
+          "groups": [
+            "Prophecy"
+          ],
+          "section": "NT",
+          "canonicalKey": "revelation"
+        }
+      ]
+    },
+    "Biblia de Jerusalén": {
+      "tradition": "Catholic",
+      "language": "es",
+      "books": [
+        {
+          "id": 1,
+          "name": "Génesis",
+          "chapters": 50,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "genesis"
+        },
+        {
+          "id": 2,
+          "name": "Éxodo",
+          "chapters": 40,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "exodus"
+        },
+        {
+          "id": 3,
+          "name": "Levítico",
+          "chapters": 27,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "leviticus"
+        },
+        {
+          "id": 4,
+          "name": "Números",
+          "chapters": 36,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "numbers"
+        },
+        {
+          "id": 5,
+          "name": "Deuteronomio",
+          "chapters": 34,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "deuteronomy"
+        },
+        {
+          "id": 6,
+          "name": "Josué",
+          "chapters": 24,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "joshua"
+        },
+        {
+          "id": 7,
+          "name": "Jueces",
+          "chapters": 21,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "judges"
+        },
+        {
+          "id": 8,
+          "name": "Rut",
+          "chapters": 4,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "ruth"
+        },
+        {
+          "id": 9,
+          "name": "1 Samuel",
+          "chapters": 31,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-samuel"
+        },
+        {
+          "id": 10,
+          "name": "2 Samuel",
+          "chapters": 24,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-samuel"
+        },
+        {
+          "id": 11,
+          "name": "1 Reyes",
+          "chapters": 22,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-kings"
+        },
+        {
+          "id": 12,
+          "name": "2 Reyes",
+          "chapters": 25,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-kings"
+        },
+        {
+          "id": 13,
+          "name": "1 Crónicas",
+          "chapters": 29,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-chronicles"
+        },
+        {
+          "id": 14,
+          "name": "2 Crónicas",
+          "chapters": 36,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-chronicles"
+        },
+        {
+          "id": 15,
+          "name": "Esdras",
+          "chapters": 10,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "ezra"
+        },
+        {
+          "id": 16,
+          "name": "Nehemías",
+          "chapters": 13,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "nehemiah"
+        },
+        {
+          "id": 17,
+          "name": "Tobías",
+          "chapters": 14,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "tobit"
+        },
+        {
+          "id": 18,
+          "name": "Judit",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "judith"
+        },
+        {
+          "id": 19,
+          "name": "Ester",
+          "chapters": 10,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "esther"
+        },
+        {
+          "id": 20,
+          "name": "1 Macabeos",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-maccabees"
+        },
+        {
+          "id": 21,
+          "name": "2 Macabeos",
+          "chapters": 15,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-maccabees"
+        },
+        {
+          "id": 22,
+          "name": "Salmos",
+          "chapters": 150,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "psalms"
+        },
+        {
+          "id": 23,
+          "name": "Cantar de los Cantares",
+          "chapters": 8,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "song-of-songs"
+        },
+        {
+          "id": 24,
+          "name": "Lamentaciones",
+          "chapters": 5,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "lamentations"
+        },
+        {
+          "id": 25,
+          "name": "Job",
+          "chapters": 42,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "job"
+        },
+        {
+          "id": 26,
+          "name": "Proverbios",
+          "chapters": 31,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "proverbs"
+        },
+        {
+          "id": 27,
+          "name": "Eclesiastés",
+          "chapters": 12,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "ecclesiastes"
+        },
+        {
+          "id": 28,
+          "name": "Sabiduría",
+          "chapters": 19,
+          "groups": [
+            "Wisdom",
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "wisdom"
+        },
+        {
+          "id": 29,
+          "name": "Eclesiástico",
+          "chapters": 51,
+          "groups": [
+            "Wisdom",
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "sirach"
+        },
+        {
+          "id": 30,
+          "name": "Isaías",
+          "chapters": 66,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "isaiah"
+        },
+        {
+          "id": 31,
+          "name": "Jeremías",
+          "chapters": 52,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "jeremiah"
+        },
+        {
+          "id": 32,
+          "name": "Baruc",
+          "chapters": 6,
+          "groups": [
+            "Prophets",
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "baruch"
+        },
+        {
+          "id": 33,
+          "name": "Ezequiel",
+          "chapters": 48,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "ezekiel"
+        },
+        {
+          "id": 34,
+          "name": "Daniel",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "daniel"
+        },
+        {
+          "id": 35,
+          "name": "Oseas",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "hosea"
+        },
+        {
+          "id": 36,
+          "name": "Joel",
+          "chapters": 4,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "joel"
+        },
+        {
+          "id": 37,
+          "name": "Amós",
+          "chapters": 9,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "amos"
+        },
+        {
+          "id": 38,
+          "name": "Abdías",
+          "chapters": 1,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "obadiah"
+        },
+        {
+          "id": 39,
+          "name": "Jonás",
+          "chapters": 4,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "jonah"
+        },
+        {
+          "id": 40,
+          "name": "Miqueas",
+          "chapters": 7,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "micah"
+        },
+        {
+          "id": 41,
+          "name": "Nahúm",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "nahum"
+        },
+        {
+          "id": 42,
+          "name": "Habacuc",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "habakkuk"
+        },
+        {
+          "id": 43,
+          "name": "Sofonías",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "zephaniah"
+        },
+        {
+          "id": 44,
+          "name": "Ageo",
+          "chapters": 2,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "haggai"
+        },
+        {
+          "id": 45,
+          "name": "Zacarías",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "zechariah"
+        },
+        {
+          "id": 46,
+          "name": "Malaquías",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "malachi"
+        },
+        {
+          "id": 47,
+          "name": "Mateo",
+          "chapters": 28,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "matthew"
+        },
+        {
+          "id": 48,
+          "name": "Marcos",
+          "chapters": 16,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "mark"
+        },
+        {
+          "id": 49,
+          "name": "Lucas",
+          "chapters": 24,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "luke"
+        },
+        {
+          "id": 50,
+          "name": "Juan",
+          "chapters": 21,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "john"
+        },
+        {
+          "id": 51,
+          "name": "Hechos",
+          "chapters": 28,
+          "groups": [
+            "Historical"
+          ],
+          "section": "NT",
+          "canonicalKey": "acts"
+        },
+        {
+          "id": 52,
+          "name": "Romanos",
+          "chapters": 16,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "romans"
+        },
+        {
+          "id": 53,
+          "name": "1 Corintios",
+          "chapters": 16,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-corinthians"
+        },
+        {
+          "id": 54,
+          "name": "2 Corintios",
+          "chapters": 13,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-corinthians"
+        },
+        {
+          "id": 55,
+          "name": "Gálatas",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "galatians"
+        },
+        {
+          "id": 56,
+          "name": "Efesios",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "ephesians"
+        },
+        {
+          "id": 57,
+          "name": "Filipenses",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "philippians"
+        },
+        {
+          "id": 58,
+          "name": "Colosenses",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "colossians"
+        },
+        {
+          "id": 59,
+          "name": "1 Tesalonicenses",
+          "chapters": 5,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-thessalonians"
+        },
+        {
+          "id": 60,
+          "name": "2 Tesalonicenses",
+          "chapters": 3,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-thessalonians"
+        },
+        {
+          "id": 61,
+          "name": "1 Timoteo",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-timothy"
+        },
+        {
+          "id": 62,
+          "name": "2 Timoteo",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-timothy"
+        },
+        {
+          "id": 63,
+          "name": "Tito",
+          "chapters": 3,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "titus"
+        },
+        {
+          "id": 64,
+          "name": "Filemón",
+          "chapters": 1,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "philemon"
+        },
+        {
+          "id": 65,
+          "name": "Hebreos",
+          "chapters": 13,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "hebrews"
+        },
+        {
+          "id": 66,
+          "name": "Santiago",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "james"
+        },
+        {
+          "id": 67,
+          "name": "1 Pedro",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-peter"
+        },
+        {
+          "id": 68,
+          "name": "2 Pedro",
+          "chapters": 3,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-peter"
+        },
+        {
+          "id": 69,
+          "name": "1 Juan",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-john"
+        },
+        {
+          "id": 70,
+          "name": "2 Juan",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-john"
+        },
+        {
+          "id": 71,
+          "name": "3 Juan",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "3-john"
+        },
+        {
+          "id": 72,
+          "name": "Judas",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "jude"
+        },
+        {
+          "id": 73,
+          "name": "Apocalipsis",
+          "chapters": 22,
+          "groups": [
+            "Prophecy"
+          ],
+          "section": "NT",
+          "canonicalKey": "revelation"
+        }
+      ]
+    },
+    "Biblia Latinoamericana": {
+      "tradition": "Catholic",
+      "language": "es",
+      "books": [
+        {
+          "id": 1,
+          "name": "Génesis",
+          "chapters": 50,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "genesis"
+        },
+        {
+          "id": 2,
+          "name": "Éxodo",
+          "chapters": 40,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "exodus"
+        },
+        {
+          "id": 3,
+          "name": "Levítico",
+          "chapters": 27,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "leviticus"
+        },
+        {
+          "id": 4,
+          "name": "Números",
+          "chapters": 36,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "numbers"
+        },
+        {
+          "id": 5,
+          "name": "Deuteronomio",
+          "chapters": 34,
+          "groups": [
+            "Torah"
+          ],
+          "section": "OT",
+          "canonicalKey": "deuteronomy"
+        },
+        {
+          "id": 6,
+          "name": "Josué",
+          "chapters": 24,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "joshua"
+        },
+        {
+          "id": 7,
+          "name": "Jueces",
+          "chapters": 21,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "judges"
+        },
+        {
+          "id": 8,
+          "name": "1 Samuel",
+          "chapters": 31,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-samuel"
+        },
+        {
+          "id": 9,
+          "name": "2 Samuel",
+          "chapters": 24,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-samuel"
+        },
+        {
+          "id": 10,
+          "name": "1 Reyes",
+          "chapters": 22,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-kings"
+        },
+        {
+          "id": 11,
+          "name": "2 Reyes",
+          "chapters": 25,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-kings"
+        },
+        {
+          "id": 12,
+          "name": "1 Crónicas",
+          "chapters": 29,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-chronicles"
+        },
+        {
+          "id": 13,
+          "name": "2 Crónicas",
+          "chapters": 36,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-chronicles"
+        },
+        {
+          "id": 14,
+          "name": "Esdras",
+          "chapters": 10,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "ezra"
+        },
+        {
+          "id": 15,
+          "name": "Nehemías",
+          "chapters": 13,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "nehemiah"
+        },
+        {
+          "id": 16,
+          "name": "1 Macabeos",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "1-maccabees"
+        },
+        {
+          "id": 17,
+          "name": "2 Macabeos",
+          "chapters": 15,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "2-maccabees"
+        },
+        {
+          "id": 18,
+          "name": "Isaías",
+          "chapters": 66,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "isaiah"
+        },
+        {
+          "id": 19,
+          "name": "Jeremías",
+          "chapters": 52,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "jeremiah"
+        },
+        {
+          "id": 20,
+          "name": "Ezequiel",
+          "chapters": 48,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "ezekiel"
+        },
+        {
+          "id": 21,
+          "name": "Oseas",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "hosea"
+        },
+        {
+          "id": 22,
+          "name": "Joel",
+          "chapters": 4,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "joel"
+        },
+        {
+          "id": 23,
+          "name": "Amós",
+          "chapters": 9,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "amos"
+        },
+        {
+          "id": 24,
+          "name": "Abdías",
+          "chapters": 1,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "obadiah"
+        },
+        {
+          "id": 25,
+          "name": "Jonás",
+          "chapters": 4,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "jonah"
+        },
+        {
+          "id": 26,
+          "name": "Miqueas",
+          "chapters": 7,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "micah"
+        },
+        {
+          "id": 27,
+          "name": "Nahúm",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "nahum"
+        },
+        {
+          "id": 28,
+          "name": "Habacuq",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "habakkuk"
+        },
+        {
+          "id": 29,
+          "name": "Sofonías",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "zephaniah"
+        },
+        {
+          "id": 30,
+          "name": "Ageo",
+          "chapters": 2,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "haggai"
+        },
+        {
+          "id": 31,
+          "name": "Zacarías",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "zechariah"
+        },
+        {
+          "id": 32,
+          "name": "Malaquías",
+          "chapters": 3,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "malachi"
+        },
+        {
+          "id": 33,
+          "name": "Daniel",
+          "chapters": 14,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "daniel"
+        },
+        {
+          "id": 34,
+          "name": "Job",
+          "chapters": 42,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "job"
+        },
+        {
+          "id": 35,
+          "name": "Proverbios",
+          "chapters": 31,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "proverbs"
+        },
+        {
+          "id": 36,
+          "name": "Eclesiastés",
+          "chapters": 12,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "ecclesiastes"
+        },
+        {
+          "id": 37,
+          "name": "Cantar",
+          "chapters": 8,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "song-of-songs"
+        },
+        {
+          "id": 38,
+          "name": "Rut",
+          "chapters": 4,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "ruth"
+        },
+        {
+          "id": 39,
+          "name": "Lamentaciones",
+          "chapters": 5,
+          "groups": [
+            "Prophets"
+          ],
+          "section": "OT",
+          "canonicalKey": "lamentations"
+        },
+        {
+          "id": 40,
+          "name": "Ester",
+          "chapters": 16,
+          "groups": [
+            "Historical"
+          ],
+          "section": "OT",
+          "canonicalKey": "esther"
+        },
+        {
+          "id": 41,
+          "name": "Tobías",
+          "chapters": 14,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "tobit"
+        },
+        {
+          "id": 42,
+          "name": "Judit",
+          "chapters": 16,
+          "groups": [
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "judith"
+        },
+        {
+          "id": 43,
+          "name": "Baruc",
+          "chapters": 6,
+          "groups": [
+            "Prophets",
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "baruch"
+        },
+        {
+          "id": 44,
+          "name": "Sabiduría",
+          "chapters": 19,
+          "groups": [
+            "Wisdom",
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "wisdom"
+        },
+        {
+          "id": 45,
+          "name": "Sirácida",
+          "chapters": 51,
+          "groups": [
+            "Wisdom",
+            "Deuterocanon"
+          ],
+          "section": "OT",
+          "canonicalKey": "sirach"
+        },
+        {
+          "id": 46,
+          "name": "Salmos",
+          "chapters": 150,
+          "groups": [
+            "Wisdom"
+          ],
+          "section": "OT",
+          "canonicalKey": "psalms"
+        },
+        {
+          "id": 47,
+          "name": "Mateo",
+          "chapters": 28,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "matthew"
+        },
+        {
+          "id": 48,
+          "name": "Marcos",
+          "chapters": 16,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "mark"
+        },
+        {
+          "id": 49,
+          "name": "Lucas",
+          "chapters": 24,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "luke"
+        },
+        {
+          "id": 50,
+          "name": "Juan",
+          "chapters": 21,
+          "groups": [
+            "Gospels"
+          ],
+          "section": "NT",
+          "canonicalKey": "john"
+        },
+        {
+          "id": 51,
+          "name": "Hechos",
+          "chapters": 28,
+          "groups": [
+            "Historical"
+          ],
+          "section": "NT",
+          "canonicalKey": "acts"
+        },
+        {
+          "id": 52,
+          "name": "Romanos",
+          "chapters": 16,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "romans"
+        },
+        {
+          "id": 53,
+          "name": "1 Corintios",
+          "chapters": 16,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-corinthians"
+        },
+        {
+          "id": 54,
+          "name": "2 Corintios",
+          "chapters": 13,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-corinthians"
+        },
+        {
+          "id": 55,
+          "name": "Gálatas",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "galatians"
+        },
+        {
+          "id": 56,
+          "name": "Efesios",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "ephesians"
+        },
+        {
+          "id": 57,
+          "name": "Filipenses",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "philippians"
+        },
+        {
+          "id": 58,
+          "name": "Colosenses",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "colossians"
+        },
+        {
+          "id": 59,
+          "name": "Filemón",
+          "chapters": 1,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "philemon"
+        },
+        {
+          "id": 60,
+          "name": "1 Tesalonicenses",
+          "chapters": 5,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-thessalonians"
+        },
+        {
+          "id": 61,
+          "name": "2 Tesalonicenses",
+          "chapters": 3,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-thessalonians"
+        },
+        {
+          "id": 62,
+          "name": "1 Timoteo",
+          "chapters": 6,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-timothy"
+        },
+        {
+          "id": 63,
+          "name": "2 Timoteo",
+          "chapters": 4,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-timothy"
+        },
+        {
+          "id": 64,
+          "name": "Tito",
+          "chapters": 3,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "titus"
+        },
+        {
+          "id": 65,
+          "name": "Hebreos",
+          "chapters": 13,
+          "groups": [
+            "Pauline Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "hebrews"
+        },
+        {
+          "id": 66,
+          "name": "Santiago",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "james"
+        },
+        {
+          "id": 67,
+          "name": "1 Pedro",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-peter"
+        },
+        {
+          "id": 68,
+          "name": "2 Pedro",
+          "chapters": 3,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-peter"
+        },
+        {
+          "id": 69,
+          "name": "1 Juan",
+          "chapters": 5,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "1-john"
+        },
+        {
+          "id": 70,
+          "name": "2 Juan",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "2-john"
+        },
+        {
+          "id": 71,
+          "name": "3 Juan",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "3-john"
+        },
+        {
+          "id": 72,
+          "name": "Judas",
+          "chapters": 1,
+          "groups": [
+            "Catholic Epistles"
+          ],
+          "section": "NT",
+          "canonicalKey": "jude"
+        },
+        {
+          "id": 73,
+          "name": "Apocalipsis",
           "chapters": 22,
           "groups": [
             "Prophecy"

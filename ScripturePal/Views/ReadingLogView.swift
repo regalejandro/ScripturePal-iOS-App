@@ -45,7 +45,7 @@ struct ReadingLogView: View {
     /// book's name on every row would only add noise.
     var showsBookName: Bool = true
     /// Shown when there's nothing logged at all.
-    var emptyMessage: String = "No reads logged yet."
+    var emptyMessage: String = String(localized: "No reads logged yet.")
     /// Adds a "filter by book" menu (for the all-books log).
     var allowsBookFilter: Bool = false
     /// When set, tapping a row opens that book.
@@ -90,8 +90,8 @@ struct ReadingLogView: View {
 
     private func dayTitle(_ day: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(day) { return "Today" }
-        if cal.isDateInYesterday(day) { return "Yesterday" }
+        if cal.isDateInToday(day) { return String(localized: "Today") }
+        if cal.isDateInYesterday(day) { return String(localized: "Yesterday") }
         return day.formatted(date: .long, time: .omitted)
     }
 
@@ -100,7 +100,7 @@ struct ReadingLogView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(visibleRecords.count) \(visibleRecords.count == 1 ? "read" : "reads") logged")
+                Text("\(visibleRecords.count) reads logged")
                     .font(.title3.weight(.bold))
                     .foregroundColor(theme.textPrimary)
                 if let earliest = earliestDate {
@@ -125,7 +125,7 @@ struct ReadingLogView: View {
                         Image(systemName: filterKey == nil
                               ? "line.3.horizontal.decrease.circle"
                               : "line.3.horizontal.decrease.circle.fill")
-                        Text(filterKey.map(bookName) ?? "All Books")
+                        Text(filterKey.map(bookName) ?? String(localized: "All Books"))
                             .lineLimit(1)
                     }
                     .font(.subheadline.weight(.semibold))
@@ -134,7 +134,7 @@ struct ReadingLogView: View {
                     .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Filter by book")
-                .accessibilityValue(filterKey.map(bookName) ?? "All Books")
+                .accessibilityValue(filterKey.map(bookName) ?? String(localized: "All Books"))
             }
         }
     }
@@ -196,7 +196,7 @@ struct ReadingLogView: View {
                             showAll.toggle()
                         }
                     } label: {
-                        Text(showAll ? "Show Less" : "Show all \(allDays.count) days")
+                        Text(showAll ? String(localized: "Show Less") : String(localized: "Show all \(allDays.count) days"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(theme.primary)
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -273,7 +273,7 @@ struct LoggedReadCard: View {
     @State private var showingDeleteConfirmation = false
 
     private var title: String {
-        showsBookName ? "\(bookName) \(record.chapter)" : "Chapter \(record.chapter)"
+        showsBookName ? "\(bookName) \(record.chapter)" : String(localized: "Chapter \(record.chapter)")
     }
 
     /// Whether deleting this read would also take back a finished book.
@@ -344,8 +344,8 @@ struct LoggedReadCard: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text(revokesCompletion
-                 ? "This read counts toward finishing \(bookName). Deleting it also removes that completion."
-                 : "This removes the read from your log.")
+                 ? String(localized: "This read counts toward finishing \(bookName). Deleting it also removes that completion.")
+                 : String(localized: "This removes the read from your log."))
         }
     }
 
@@ -419,7 +419,7 @@ struct LoggedCompletionCard: View {
     @State private var showingDeleteConfirmation = false
 
     private var title: String {
-        showsBookName ? "Finished \(bookName)" : "Finished reading"
+        showsBookName ? String(localized: "Finished \(bookName)") : String(localized: "Finished reading")
     }
 
     var body: some View {

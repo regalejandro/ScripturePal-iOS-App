@@ -15,6 +15,11 @@ class BibleManager: ObservableObject {
         load()
     }
 
+    /// Uses already-decoded data instead of loading the bundled JSON.
+    init(data: BibleData?) {
+        self.data = data
+    }
+
     func load() {
         guard let url = Bundle.main.url(forResource: "booknames", withExtension: "json") else {
             print("JSON not found")
@@ -38,6 +43,11 @@ class BibleManager: ObservableObject {
         data?.translations[translationID]?.tradition ?? "Other"
     }
 
+    /// Language of a translation's book names ("en" or "es").
+    func language(of translationID: String) -> String {
+        data?.translations[translationID]?.languageCode ?? "en"
+    }
+
     /// Manual display-order ranking, since "most standard" isn't always
     /// not listed here just falls back to alphabetical order, after the
     /// ranked ones.
@@ -48,21 +58,25 @@ class BibleManager: ObservableObject {
         "Jerusalem Bible/RNJB": 3,
         "Standard Protestant Canon": 0,
         "OSB": 0,
-        "NETS": 1
+        "NETS": 1,
+        "Reina-Valera/NVI/LBLA": 0,
+        "Biblia de Jerusalén": 0,
+        "Biblia de América": 1,
+        "Biblia Latinoamericana": 2
     ]
 
-    /// Sorts translation names for display: ranked ones in their preferred
-    /// order, then any unranked ones alphabetically.
+    /// Sorts translation names for display: English before Spanish, then ranked
+    /// ones in their preferred order, then any unranked ones alphabetically.
     func sortedTranslationNames(_ names: [String]) -> [String] {
+        // English translations first, then Spanish; within a language, by rank, then name.
         names.sorted { a, b in
-            let rankA = Self.translationDisplayOrder[a]
-            let rankB = Self.translationDisplayOrder[b]
-            switch (rankA, rankB) {
-            case let (rankA?, rankB?): return rankA < rankB
-            case (.some, nil): return true
-            case (nil, .some): return false
-            case (nil, nil): return a < b
-            }
+            let langA = language(of: a) == "en" ? 0 : 1
+            let langB = language(of: b) == "en" ? 0 : 1
+            if langA != langB { return langA < langB }
+            let rankA = Self.translationDisplayOrder[a] ?? Int.max
+            let rankB = Self.translationDisplayOrder[b] ?? Int.max
+            if rankA != rankB { return rankA < rankB }
+            return a < b
         }
     }
 

@@ -15,8 +15,8 @@ struct OnboardingView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    @AppStorage("selectedTradition") private var selectedTradition = "Catholic"
-    @AppStorage("selectedTranslation") private var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTradition") private var selectedTradition = BibleDefaults.tradition()
+    @AppStorage("selectedTranslation") private var selectedTranslation = BibleDefaults.translation()
 
     @StateObject private var bible = BibleManager()
     @State private var pageIndex = 0
@@ -95,7 +95,7 @@ struct OnboardingView: View {
                             .contentShape(Rectangle())
                     }
                     Spacer()
-                    Button(isLastStep ? "Get Started" : "Next") { goNext() }
+                    Button(isLastStep ? String(localized: "Get Started") : String(localized: "Next")) { goNext() }
                         .font(.subheadline.weight(.semibold))
                         .frame(minWidth: 100)
                         .padding(.vertical, 10)
@@ -189,10 +189,10 @@ private struct FeaturesPage: View {
     let theme: Theme
 
     private let features: [(icon: String, title: String, description: String)] = [
-        ("rays", "Pick a Chapter", "Get a single chapter chosen for you, so you always know where to start."),
-        ("book.closed.fill", "Track Your Reading", "Mark a book as Currently Reading and watch its chapters fill in as you go."),
-        ("flame.fill", "Build a Streak", "See your daily activity and progress add up over time."),
-        ("paintpalette.fill", "Make It Yours", "Pick a theme that feels like home — change it anytime.")
+        ("rays", String(localized: "Pick a Chapter"), String(localized: "Get a single chapter chosen for you, so you always know where to start.")),
+        ("book.closed.fill", String(localized: "Track Your Reading"), String(localized: "Mark a book as Currently Reading and watch its chapters fill in as you go.")),
+        ("flame.fill", String(localized: "Build a Streak"), String(localized: "See your daily activity and progress add up over time.")),
+        ("paintpalette.fill", String(localized: "Make It Yours"), String(localized: "Pick a theme that feels like home — change it anytime."))
     ]
 
     var body: some View {
@@ -243,7 +243,7 @@ private struct TranslationPage: View {
     private func detail(for translation: String) -> String {
         let books = bible.books(for: translation)
         let chapters = books.reduce(0) { $0 + $1.chapters }
-        return "\(books.count) books · \(chapters.formatted()) chapters"
+        return String(localized: "\(books.count) books · \(chapters.formatted()) chapters")
     }
 
     var body: some View {
@@ -259,7 +259,7 @@ private struct TranslationPage: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(groups, id: \.tradition) { group in
-                    Text(group.tradition)
+                    Text(DisplayName.tradition(group.tradition))
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(theme.textSecondary)
                         .padding(.top, 6)

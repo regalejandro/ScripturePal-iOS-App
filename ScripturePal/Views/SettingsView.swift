@@ -10,8 +10,8 @@ import SwiftData
 import UIKit
 
 struct SettingsView: View {
-    @AppStorage("selectedTradition") var selectedTradition = "Catholic"
-    @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTradition") var selectedTradition = BibleDefaults.tradition()
+    @AppStorage("selectedTranslation") var selectedTranslation = BibleDefaults.translation()
     @AppStorage("selectedTheme") var selectedTheme = "parchment"
     @AppStorage("themePreference") private var themePreference: ThemePreference = .system
     /// Whether finishing a book offers to start the next one. On by default.
@@ -78,7 +78,7 @@ struct SettingsView: View {
             Picker("Translation", selection: translationBinding) {
                 ForEach(traditionOrder, id: \.self) { tradition in
                     if let names = categorizedTranslations[tradition], !names.isEmpty {
-                        Section(tradition) {
+                        Section(DisplayName.tradition(tradition)) {
                             ForEach(names, id: \.self) { name in
                                 Text(name).tag(name)
                             }
@@ -100,12 +100,12 @@ struct SettingsView: View {
     private var translationFooter: String {
         let books = bible.books(for: selectedTranslation)
         let chapters = books.reduce(0) { $0 + $1.chapters }
-        var text = "\(books.count) books · \(chapters.formatted()) chapters. "
-        text += "Translations can differ in which books they include and how chapters are numbered. "
+        var text = String(localized: "\(books.count) books · \(chapters.formatted()) chapters.") + " "
+        text += String(localized: "Translations can differ in which books they include and how chapters are numbered.") + " "
         if bible.tradition(of: selectedTranslation) == "Protestant" {
-            text += "Most English Protestant translations share the same books and numbering. "
+            text += String(localized: "Most Protestant translations in the same language share the same books and numbering.") + " "
         }
-        text += "Your reading history stays with you if you switch."
+        text += String(localized: "Your reading history stays with you if you switch.")
         return text
     }
 
@@ -167,14 +167,14 @@ struct SettingsView: View {
     private var generalSection: some View {
         Section(header: Text("General")) {
             Toggle(isOn: $showRecentSelections) {
-                toggleLabel("Show Recent Chapters",
-                            detail: "Lists your latest chosen chapters under Choose Chapter.")
+                toggleLabel(String(localized: "Show Recent Chapters"),
+                            detail: String(localized: "Lists your latest chosen chapters under Choose Chapter."))
             }
             .tint(theme.primary)
 
             Toggle(isOn: $suggestNextBook) {
-                toggleLabel("Suggest Next Book",
-                            detail: "Offers to start the next book after you finish one.")
+                toggleLabel(String(localized: "Suggest Next Book"),
+                            detail: String(localized: "Offers to start the next book after you finish one."))
             }
             .tint(theme.primary)
         }
@@ -219,7 +219,7 @@ struct SettingsView: View {
             Button("Delete History", role: .destructive) { clearHistory() }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("This deletes \(records.count) logged \(records.count == 1 ? "read" : "reads") and \(completions.count) finished \(completions.count == 1 ? "book" : "books"). It can't be undone.")
+            Text("This deletes \(String(localized: "\(records.count) logged reads")) and \(String(localized: "\(completions.count) finished books")). It can't be undone.")
         }
     }
 
@@ -314,9 +314,9 @@ enum ThemePreference: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
+        case .system: return String(localized: "System")
+        case .light: return String(localized: "Light")
+        case .dark: return String(localized: "Dark")
         }
     }
 

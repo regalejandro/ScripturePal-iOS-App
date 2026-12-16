@@ -79,7 +79,7 @@ struct GroupSelectionView: View {
     }
 
     private func countCaption(_ n: Int) -> String {
-        "\(n) \(n == 1 ? "book" : "books")"
+        String(localized: "\(n) books")
     }
 
     var body: some View {
@@ -120,7 +120,7 @@ struct GroupSelectionView: View {
                                     }
                                 }
                             )) {
-                                toggleLabel(group, count: count(forDefault: group))
+                                toggleLabel(DisplayName.group(group), count: count(forDefault: group))
                             }
                         }
                     }

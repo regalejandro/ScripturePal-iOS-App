@@ -13,7 +13,7 @@ import UIKit
 
 struct LibraryView: View {
 
-    @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTranslation") var selectedTranslation = BibleDefaults.translation()
     @AppStorage("libraryTileSize") private var tileSizeRaw = LibraryTileSize.medium.rawValue
 
     @StateObject var bible = BibleManager()
@@ -84,7 +84,7 @@ struct LibraryView: View {
     private var activeGroupName: String? {
         switch groupFilter {
         case .all: return nil
-        case .defaultGroup(let name): return name
+        case .defaultGroup(let name): return DisplayName.group(name)
         case .custom(let uuid): return customGroups.first(where: { $0.uuid == uuid })?.name
         }
     }
@@ -140,7 +140,7 @@ struct LibraryView: View {
     /// Display name for the book pending a stop-reading confirmation.
     private var pendingStopBookName: String {
         guard let key = pendingStopKey else { return "" }
-        return books.first(where: { $0.canonicalKey == key })?.name ?? "this book"
+        return books.first(where: { $0.canonicalKey == key })?.name ?? String(localized: "this book")
     }
 
     private func confirmStopReading() {
@@ -259,7 +259,7 @@ struct LibraryView: View {
 
                             Section("Default Groups") {
                                 ForEach(bible.groups(for: selectedTranslation), id: \.self) { group in
-                                    Text(group).tag(GroupFilter.defaultGroup(group))
+                                    Text(DisplayName.group(group)).tag(GroupFilter.defaultGroup(group))
                                 }
                             }
 
@@ -285,7 +285,7 @@ struct LibraryView: View {
                             .foregroundColor(themeManager.current.primary)
                     }
                     .accessibilityLabel("Filter library")
-                    .accessibilityValue(isFiltering ? "Filters on" : "No filters")
+                    .accessibilityValue(isFiltering ? String(localized: "Filters on") : String(localized: "No filters"))
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -322,7 +322,7 @@ struct LibraryView: View {
 
     // MARK: - Section helpers
 
-    private func sectionHeader(_ title: String) -> some View {
+    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.headline)
             .foregroundColor(themeManager.current.textPrimary)
@@ -395,13 +395,13 @@ struct LibraryView: View {
                 toggleCurrentlyReading(book.canonicalKey)
             } label: {
                 Label(
-                    reading ? "Stop Reading" : "Add to Currently Reading",
+                    reading ? String(localized: "Stop Reading") : String(localized: "Add to Currently Reading"),
                     systemImage: reading ? "xmark.circle" : "plus.circle"
                 )
             }
         }
         // The long-press menu isn't reachable with VoiceOver, so offer the same action here.
-        .accessibilityAction(named: reading ? "Stop reading" : "Add to Currently Reading") {
+        .accessibilityAction(named: reading ? String(localized: "Stop reading") : String(localized: "Add to Currently Reading")) {
             toggleCurrentlyReading(book.canonicalKey)
         }
     }
@@ -523,7 +523,7 @@ struct BookTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
 
-            Text("\(book.chapters) \(book.chapters == 1 ? "chapter" : "chapters")")
+            Text("\(book.chapters) chapters")
                 .font(.system(size: size.subtitleFontSize * scale, weight: .medium))
                 .foregroundColor(theme.textSecondary)
                 .lineLimit(1)
@@ -560,8 +560,8 @@ struct BookTile: View {
         .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius))
         // One element for VoiceOver instead of an icon and two text fragments.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(book.name), \(book.chapters) \(book.chapters == 1 ? "chapter" : "chapters")")
-        .accessibilityValue(isCurrentlyReading ? "Currently reading" : "")
+        .accessibilityLabel(String(localized: "\(book.name), \(book.chapters) chapters"))
+        .accessibilityValue(isCurrentlyReading ? String(localized: "Currently reading") : "")
     }
 }
 
@@ -600,9 +600,9 @@ enum TestamentFilter: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .all: return "All Testaments"
-        case .old: return "Old Testament"
-        case .new: return "New Testament"
+        case .all: return String(localized: "All Testaments")
+        case .old: return String(localized: "Old Testament")
+        case .new: return String(localized: "New Testament")
         }
     }
 }
@@ -630,9 +630,9 @@ enum LibraryTileSize: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .large:  return "Large"
-        case .medium: return "Medium"
-        case .small:  return "Small"
+        case .large:  return String(localized: "Large")
+        case .medium: return String(localized: "Medium")
+        case .small:  return String(localized: "Small")
         }
     }
 

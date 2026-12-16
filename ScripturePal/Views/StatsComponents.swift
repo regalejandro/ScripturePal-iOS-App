@@ -90,10 +90,10 @@ private struct KeyNumbersRow: View {
 
     private var items: [(value: String, label: String)] {
         [
-            (totalReads.formatted(), "Reads Logged"),
-            ("\(uniqueChapters.formatted()) / \(totalChapters.formatted())", "Chapters Read"),
-            (booksCompleted.formatted(), "Books Finished"),
-            (String(format: "%.1f%%", progressFraction * 100), "Progress")
+            (totalReads.formatted(), String(localized: "Reads Logged")),
+            ("\(uniqueChapters.formatted()) / \(totalChapters.formatted())", String(localized: "Chapters Read")),
+            (booksCompleted.formatted(), String(localized: "Books Finished")),
+            (String(format: "%.1f%%", progressFraction * 100), String(localized: "Progress"))
         ]
     }
 
@@ -145,8 +145,8 @@ private struct TestamentProgressBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TestamentProgressRow(label: "Old Testament", read: oldTestament.read, total: oldTestament.total, theme: theme)
-            TestamentProgressRow(label: "New Testament", read: newTestament.read, total: newTestament.total, theme: theme)
+            TestamentProgressRow(label: String(localized: "Old Testament"), read: oldTestament.read, total: oldTestament.total, theme: theme)
+            TestamentProgressRow(label: String(localized: "New Testament"), read: newTestament.read, total: newTestament.total, theme: theme)
         }
     }
 }
@@ -200,7 +200,7 @@ struct YearStatsCard: View {
                         .font(.caption2)
                         .foregroundColor(theme.primary)
                         .accessibilityHidden(true)
-                    Text("Best month: \(best.name) · \(best.count) chapter\(best.count == 1 ? "" : "s")")
+                    Text("Best month: \(best.name) · \(best.count) chapters")
                         .font(.caption)
                         .foregroundColor(theme.textSecondary)
                 }
@@ -268,27 +268,27 @@ struct AllTimeStatsCard: View {
                 if let best = bestYear {
                     HighlightRow(
                         icon: "trophy.fill",
-                        text: "Best year: \(String(best.year)) · \(best.count) chapter\(best.count == 1 ? "" : "s") read",
+                        text: String(localized: "Best year: \(String(best.year)) · \(best.count) chapters read"),
                         theme: theme
                     )
                 }
                 if let book = mostReadBook {
                     HighlightRow(
                         icon: "book.fill",
-                        text: "Most read: \(book.name) · \(book.count) chapter\(book.count == 1 ? "" : "s") read",
+                        text: String(localized: "Most read: \(book.name) · \(book.count) chapters read"),
                         theme: theme
                     )
                 }
                 if let recent = mostRecentCompletion {
                     HighlightRow(
                         icon: "checkmark.seal.fill",
-                        text: "Most recent book: \(recent.name) · \(recent.date.formatted(date: .abbreviated, time: .omitted))",
+                        text: String(localized: "Most recent book: \(recent.name) · \(recent.date.formatted(date: .abbreviated, time: .omitted))"),
                         theme: theme
                     )
                 }
                 HighlightRow(
                     icon: "calendar",
-                    text: "Active across \(yearsActive) calendar year\(yearsActive == 1 ? "" : "s")",
+                    text: String(localized: "Active across \(yearsActive) calendar years"),
                     theme: theme
                 )
             }
@@ -394,9 +394,9 @@ struct MonthlyBarChart: View {
     let readsByMonth: [Int: Int]
     let theme: Theme
 
-    private let monthAbbrevs = ["J","F","M","A","M","J","J","A","S","O","N","D"]
-    private let monthNames = ["January","February","March","April","May","June",
-                              "July","August","September","October","November","December"]
+    /// Month names come from the calendar so they follow the device language.
+    private var monthAbbrevs: [String] { Calendar.current.veryShortMonthSymbols.map { $0.localizedUppercase } }
+    private var monthNames: [String] { Calendar.current.monthSymbols.map { $0.localizedCapitalized } }
     private let maxBarHeight: CGFloat = 40
     /// Room for the month letters below the bars; grows with Dynamic Type.
     @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 16
@@ -660,7 +660,7 @@ private struct BarTooltip: View {
 
     var body: some View {
         VStack(spacing: 1) {
-            Text("\(count) \(count == 1 ? "read" : "reads")")
+            Text("\(count) reads")
                 .font(.caption.weight(.bold))
                 .foregroundColor(theme.textPrimary)
             Text(title)
@@ -762,8 +762,8 @@ struct StreakCard: View {
     }
 
     private var currentCaption: String {
-        if currentStreak > 0, let start = currentStreakStart { return "Since \(formatted(start))" }
-        return "Read a chapter today to start a streak"
+        if currentStreak > 0, let start = currentStreakStart { return String(localized: "Since \(formatted(start))") }
+        return String(localized: "Read a chapter today to start a streak")
     }
 
     private var bestCaption: String? {
@@ -782,7 +782,7 @@ struct StreakCard: View {
                     // Outlined flame = not secured for today yet.
                     icon: isAtRisk ? "flame" : "flame.fill",
                     days: currentStreak,
-                    title: "Current Streak",
+                    title: String(localized: "Current Streak"),
                     caption: currentCaption,
                     isActive: currentStreak > 0,
                     theme: theme
@@ -795,7 +795,7 @@ struct StreakCard: View {
                 StreakSide(
                     icon: "trophy.fill",
                     days: bestStreak,
-                    title: "Best Streak",
+                    title: String(localized: "Best Streak"),
                     caption: bestCaption,
                     isActive: true,
                     theme: theme
@@ -850,7 +850,7 @@ private struct StreakSide: View {
                 (Text("\(days)")
                     .font(.system(size: numberSize, weight: .bold, design: .rounded))
                     .foregroundColor(isActive ? theme.textPrimary : theme.secondary.opacity(0.5))
-                 + Text(days == 1 ? " day" : " days")
+                 + Text(" ") + Text(days == 1 ? String(localized: "day") : String(localized: "days"))
                     .font(.subheadline.weight(.medium))
                     .foregroundColor(theme.textSecondary))
                     .lineLimit(1)
@@ -942,21 +942,21 @@ struct RecentActivityCard: View {
 
                     ActivityStatRow(
                         icon: "book.closed.fill",
-                        label: "Total Reads",
+                        label: String(localized: "Total Reads"),
                         value: "\(totalReads)",
                         theme: theme
                     )
 
                     ActivityStatRow(
                         icon: "calendar.badge.checkmark",
-                        label: "Active Days",
+                        label: String(localized: "Active Days"),
                         value: "\(activeDays) / 40",
                         theme: theme
                     )
 
                     ActivityStatRow(
                         icon: "star.fill",
-                        label: "Best Day",
+                        label: String(localized: "Best Day"),
                         value: bestDay == 0 ? "—" : "\(bestDay)",
                         theme: theme
                     )

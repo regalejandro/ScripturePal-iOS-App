@@ -28,7 +28,7 @@ struct SelectorView: View {
     /// Called when a chapter is chosen, so the app root can present the reveal.
     var onReveal: (ChapterPointer, String) -> Void = { _, _ in }
 
-    @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
+    @AppStorage("selectedTranslation") var selectedTranslation = BibleDefaults.translation()
     @AppStorage("selectedGroupsData") private var selectedGroupsData: Data = Data("[]".utf8)
     @AppStorage("selectedCustomGroupsData") private var selectedCustomGroupsData: Data = Data("[]".utf8)
     @AppStorage("groupMode") var groupMode: String = "all"
@@ -47,7 +47,7 @@ struct SelectorView: View {
 
     @State var translationAtLastSelected = "   "
     @State private var showSettings = false
-    @State var lastSelected: ChapterPointer = .init(bookID: 0, bookName: "None Chosen", chapter: 0, canonicalKey: "None")
+    @State var lastSelected: ChapterPointer = .init(bookID: 0, bookName: String(localized: "None Chosen"), chapter: 0, canonicalKey: "None")
     @State private var markedAsRead = false
     /// True from the moment Choose Chapter is tapped until the result has
     /// been saved, so a rapid second tap can't log two selections.
@@ -246,9 +246,9 @@ struct SelectorView: View {
     /// Short description of the active filter, shown under the Choose Chapter row.
     private var filterSummary: String {
         let count = filteredBookCount
-        if count == 0 { return "No books match your filter" }
-        if groupMode == "all" && !includeCurrentlyReadingFilter { return "Choosing from all books" }
-        return "Choosing from \(count) \(count == 1 ? "book" : "books")"
+        if count == 0 { return String(localized: "No books match your filter") }
+        if groupMode == "all" && !includeCurrentlyReadingFilter { return String(localized: "Choosing from all books") }
+        return String(localized: "Choosing from \(count) books")
     }
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -323,7 +323,7 @@ struct SelectorView: View {
                                 saveSelections(updated)
                             } label: {
                                 Label(
-                                    currentSelectionMarked ? "Marked as Read" : "Mark as Read",
+                                    currentSelectionMarked ? String(localized: "Marked as Read") : String(localized: "Mark as Read"),
                                     systemImage: currentSelectionMarked ? "checkmark.circle.fill" : "book.pages"
                                 )
                                 .font(.subheadline.weight(.medium))
@@ -463,8 +463,8 @@ struct SelectorView: View {
                                             .contentShape(Rectangle())
                                     }
                                     .accessibilityLabel(selection.markedAsRead
-                                        ? "\(selection.pointer.bookName) \(selection.pointer.chapter), marked as read"
-                                        : "Mark \(selection.pointer.bookName) \(selection.pointer.chapter) as read")
+                                        ? String(localized: "\(selection.pointer.bookName) \(selection.pointer.chapter), marked as read")
+                                        : String(localized: "Mark \(selection.pointer.bookName) \(selection.pointer.chapter) as read"))
                                     .disabled(selection.markedAsRead)
                                     .animation(.easeInOut(duration: 0.2), value: selection.markedAsRead)
                                 }

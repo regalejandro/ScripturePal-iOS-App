@@ -75,15 +75,15 @@ enum AppTheme: String, CaseIterable {
     /// User-facing name (rawValue is the stored key).
     var displayName: String {
         switch self {
-        case .noTheme:      return "No Theme"
-        case .parchment:    return "Parchment"
-        case .meadow:       return "Meadow"
-        case .moonlight:    return "Moonlight"
-        case .miracle:      return "Miracle"
-        case .childlike:    return "Childlike"
-        case .wilderness:   return "Wilderness"
-        case .inkVellum:    return "Ink & Vellum"
-        case .dawn:         return "Dawn"
+        case .noTheme:      return String(localized: "No Theme")
+        case .parchment:    return String(localized: "Parchment")
+        case .meadow:       return String(localized: "Meadow")
+        case .moonlight:    return String(localized: "Moonlight")
+        case .miracle:      return String(localized: "Miracle")
+        case .childlike:    return String(localized: "Childlike")
+        case .wilderness:   return String(localized: "Wilderness")
+        case .inkVellum:    return String(localized: "Ink & Vellum")
+        case .dawn:         return String(localized: "Dawn")
         }
     }
 
