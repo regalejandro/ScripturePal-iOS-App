@@ -24,52 +24,91 @@ struct GroupSelectionView: View {
     @Query private var currentlyReading: [CurrentlyReading]
 
     let allGroups: [String]
+    /// Every book in the current translation, for the per-group counts.
+    let books: [Book]
 
     private var theme: Theme { themeManager.current }
+
+    /// Switching to "All Books" remembers the custom picks so switching back
+    /// restores them.
+    private var modeBinding: Binding<String> {
+        Binding(
+            get: { groupMode },
+            set: { newMode in
+                guard newMode != groupMode else { return }
+                if newMode == "all" {
+                    groupMode = "all"
+                    selectedGroupsBackup = selectedGroups
+                    selectedGroups = allGroups
+                } else {
+                    groupMode = "custom"
+                    selectedGroups = selectedGroupsBackup
+                }
+            }
+        )
+    }
+
+    // MARK: - Counts
+
+    private func count(forDefault group: String) -> Int {
+        books.filter { $0.groups.contains(group) }.count
+    }
+
+    private func count(for group: CustomGroup) -> Int {
+        let keys = Set(group.bookKeys)
+        return books.filter { keys.contains($0.canonicalKey) }.count
+    }
+
+    private var currentlyReadingCount: Int {
+        let keys = Set(currentlyReading.map(\.canonicalKey))
+        return books.filter { keys.contains($0.canonicalKey) }.count
+    }
+
+    /// How many books Choose Chapter would draw from with the current picks.
+    private var chosenCount: Int {
+        if groupMode == "all" { return books.count }
+        var keys = Set<String>()
+        for group in customGroups where selectedCustomGroups.contains(group.uuid.uuidString) {
+            keys.formUnion(group.bookKeys)
+        }
+        if includeCurrentlyReading {
+            keys.formUnion(currentlyReading.map(\.canonicalKey))
+        }
+        let groups = Set(selectedGroups)
+        return books.filter { !Set($0.groups).isDisjoint(with: groups) || keys.contains($0.canonicalKey) }.count
+    }
+
+    private func countCaption(_ n: Int) -> String {
+        "\(n) \(n == 1 ? "book" : "books")"
+    }
 
     var body: some View {
         NavigationStack {
             Form {
 
                 // MARK: - MODE SELECTION
-                Section("Included Sections") {
-                    Button {
-                        groupMode = "all"
-                        selectedGroupsBackup = selectedGroups
-                        selectedGroups = allGroups
-                    } label: {
-                        HStack {
-                            Text("Include All Books")
-                            Spacer()
-                            if groupMode == "all" {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(theme.primary)
-                            }
-                        }
+                Section {
+                    Picker("Include", selection: modeBinding) {
+                        Text("All Books").tag("all")
+                        Text("Selected Groups").tag("custom")
                     }
-
-                    Button {
-                        groupMode = "custom"
-                        selectedGroups = selectedGroupsBackup
-                    } label: {
-                        HStack {
-                            Text("Custom Selection")
-                            Spacer()
-                            if groupMode == "custom" {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(theme.primary)
-                            }
-                        }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                } footer: {
+                    if chosenCount == 0 {
+                        Text("Select at least one group to choose from.")
+                            .foregroundColor(theme.warning)
+                    } else {
+                        Text("Choosing from \(countCaption(chosenCount))")
                     }
                 }
-                .foregroundColor(theme.textPrimary)
 
-
-                // MARK: - DEFAULT GROUPS
                 if groupMode == "custom" {
+
+                    // MARK: - DEFAULT GROUPS
                     Section("Default Groups") {
                         ForEach(allGroups, id: \.self) { group in
-                            Toggle(group, isOn: Binding(
+                            Toggle(isOn: Binding(
                                 get: { selectedGroups.contains(group) },
                                 set: { isOn in
                                     if isOn {
@@ -80,7 +119,9 @@ struct GroupSelectionView: View {
                                         selectedGroups.removeAll { $0 == group }
                                     }
                                 }
-                            ))
+                            )) {
+                                toggleLabel(group, count: count(forDefault: group))
+                            }
                         }
                     }
                     .foregroundColor(theme.textPrimary)
@@ -93,7 +134,7 @@ struct GroupSelectionView: View {
                                 .foregroundColor(theme.textSecondary)
                         } else {
                             ForEach(customGroups) { group in
-                                Toggle(group.name, isOn: Binding(
+                                Toggle(isOn: Binding(
                                     get: { selectedCustomGroups.contains(group.uuid.uuidString) },
                                     set: { isOn in
                                         let id = group.uuid.uuidString
@@ -105,45 +146,50 @@ struct GroupSelectionView: View {
                                             selectedCustomGroups.removeAll { $0 == id }
                                         }
                                     }
-                                ))
+                                )) {
+                                    toggleLabel(group.name, count: count(for: group))
+                                }
                             }
                         }
                     }
                     .foregroundColor(theme.textPrimary)
 
-                    // MARK: - CURRENTLY READING
-                    Section("Currently Reading") {
+                    // MARK: - READING LIST
+                    Section("Reading List") {
                         if currentlyReading.isEmpty {
                             Text("No books in your reading list yet.")
                                 .font(.caption)
                                 .foregroundColor(theme.textSecondary)
                         } else {
-                            Toggle("Currently Reading", isOn: $includeCurrentlyReading)
+                            Toggle(isOn: $includeCurrentlyReading) {
+                                toggleLabel("Books I'm currently reading", count: currentlyReadingCount)
+                            }
                         }
                     }
                     .foregroundColor(theme.textPrimary)
 
+                    // Both buttons stay put and just dim when they don't apply,
+                    // so the list doesn't jump around.
                     Section {
-                        if !allSelected {
-                            Button {
-                                selectedGroups = allGroups
-                                selectedCustomGroups = customGroups.map { $0.uuid.uuidString }
-                                includeCurrentlyReading = true
-                            } label: {
-                                Text("Select All")
-                                    .foregroundColor(theme.primary)
-                            }
+                        Button {
+                            selectedGroups = allGroups
+                            selectedCustomGroups = customGroups.map { $0.uuid.uuidString }
+                            includeCurrentlyReading = !currentlyReading.isEmpty
+                        } label: {
+                            Text("Select All")
+                                .foregroundColor(allSelected ? theme.textSecondary : theme.primary)
                         }
-                        if hasAnySelection {
-                            Button {
-                                selectedGroups = []
-                                selectedCustomGroups = []
-                                includeCurrentlyReading = false
-                            } label: {
-                                Text("Deselect All")
-                                    .foregroundColor(theme.warning)
-                            }
+                        .disabled(allSelected)
+
+                        Button {
+                            selectedGroups = []
+                            selectedCustomGroups = []
+                            includeCurrentlyReading = false
+                        } label: {
+                            Text("Deselect All")
+                                .foregroundColor(hasAnySelection ? theme.warning : theme.textSecondary)
                         }
+                        .disabled(!hasAnySelection)
                     }
                 }
 
@@ -157,8 +203,19 @@ struct GroupSelectionView: View {
                 }
                 .foregroundColor(theme.textPrimary)
             }
-            .navigationTitle("Section Filtering")
+            .navigationTitle("Filter Books")
             .sheetCloseButton { dismiss() }
+        }
+    }
+
+    /// A toggle's name with its book count underneath, so the effect of
+    /// switching it on is visible before doing it.
+    private func toggleLabel(_ name: String, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name)
+            Text(countCaption(count))
+                .font(.caption)
+                .foregroundColor(theme.textSecondary)
         }
     }
 

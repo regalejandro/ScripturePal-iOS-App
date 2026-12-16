@@ -32,7 +32,6 @@ struct BookDetailView: View {
 
     // Group management state
     @State private var showingNewGroup = false
-    @State private var newGroupName = ""
     @State private var showingGroupManager = false
 
     // Reading session state
@@ -53,11 +52,11 @@ struct BookDetailView: View {
     @ScaledMetric(relativeTo: .body) private var squareMinimum: CGFloat = 44
     @State private var showingStopReadingAlert = false
 
-    /// A just-logged read that can be undone.
+    /// A brief confirmation message, optionally with an Undo.
     private struct LogToast: Identifiable {
         let id = UUID()
         let message: String
-        let record: ReadingRecord
+        var undo: (() -> Void)? = nil
     }
 
     /// Reports where the page heading's bottom edge sits in the scroll view.
@@ -175,12 +174,15 @@ struct BookDetailView: View {
             Text("All chapter checkmarks for this session will be removed. You won't be able to log a full reading of \(book.name) unless you read every chapter again.")
         }
         // New custom group (adds this book to it).
-        .alert("New Group", isPresented: $showingNewGroup) {
-            TextField("Group name", text: $newGroupName)
-            Button("Create") { createGroupAndAdd() }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("\(book.name) will be added to the new group.")
+        .sheet(isPresented: $showingNewGroup) {
+            GroupNameSheet(
+                title: "New Group",
+                actionTitle: "Create",
+                message: "\(book.name) will be added to the new group.",
+                existingNames: customGroups.map(\.name)
+            ) { name in
+                createGroupAndAdd(named: name)
+            }
         }
         .sheet(isPresented: $showingGroupManager) {
             NavigationStack {
@@ -279,7 +281,6 @@ struct BookDetailView: View {
                 }
             }
             Button {
-                newGroupName = ""
                 showingNewGroup = true
             } label: {
                 Label("New Group…", systemImage: "plus")
@@ -422,13 +423,19 @@ struct BookDetailView: View {
                 .foregroundColor(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Button("Undo") { undoLog(toast) }
+            if let undo = toast.undo {
+                Button("Undo") {
+                    undo()
+                    self.toast = nil
+                }
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(theme.primary)
                 .frame(minWidth: 44, minHeight: 44)
+            }
         }
         .padding(.leading, 14)
-        .padding(.trailing, 6)
+        .padding(.trailing, toast.undo == nil ? 14 : 6)
+        .padding(.vertical, toast.undo == nil ? 12 : 0)
         .background(
             RoundedRectangle(cornerRadius: Metrics.cardRadius)
                 .fill(theme.background)
@@ -445,21 +452,24 @@ struct BookDetailView: View {
             ? ""
             : " for \(date.formatted(date: .abbreviated, time: .shortened))"
         let message = "Logged \(book.name) \(chapter)\(when)"
-        toast = LogToast(message: message, record: record)
+        showToast(message) { undoLog(record) }
+    }
+
+    private func showToast(_ message: String, undo: (() -> Void)? = nil) {
+        toast = LogToast(message: message, undo: undo)
         AccessibilityNotification.Announcement(message).post()
     }
 
     /// Takes back a just-logged read, including a completion it produced
     /// (same rule as deleting a read from the log).
-    private func undoLog(_ toast: LogToast) {
-        for completion in completions where completion.contributingRecordIDs.contains(toast.record.id) {
+    private func undoLog(_ record: ReadingRecord) {
+        for completion in completions where completion.contributingRecordIDs.contains(record.id) {
             modelContext.delete(completion)
         }
-        if pendingAddToReadingRecord?.id == toast.record.id {
+        if pendingAddToReadingRecord?.id == record.id {
             pendingAddToReadingRecord = nil
         }
-        modelContext.delete(toast.record)
-        self.toast = nil
+        modelContext.delete(record)
     }
 
     // MARK: - Chapters
@@ -759,7 +769,16 @@ struct BookDetailView: View {
 
     // MARK: - Custom groups
 
+    /// Adds or removes this book, and says which happened (with Undo).
     private func toggleMembership(_ group: CustomGroup) {
+        let wasMember = group.contains(book.canonicalKey)
+        flipMembership(group)
+        showToast(wasMember ? "Removed from \(group.name)" : "Added to \(group.name)") {
+            flipMembership(group)
+        }
+    }
+
+    private func flipMembership(_ group: CustomGroup) {
         if group.contains(book.canonicalKey) {
             group.remove(book.canonicalKey)
         } else {
@@ -767,11 +786,14 @@ struct BookDetailView: View {
         }
     }
 
-    private func createGroupAndAdd() {
-        let trimmed = newGroupName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        modelContext.insert(CustomGroup(name: trimmed, bookKeys: [book.canonicalKey]))
-        newGroupName = ""
+    private func createGroupAndAdd(named name: String) {
+        let group = CustomGroup(name: name, bookKeys: [book.canonicalKey])
+        // Goes last, like groups made in Manage Groups.
+        group.sortOrder = (customGroups.map(\.sortOrder).max() ?? -1) + 1
+        modelContext.insert(group)
+        showToast("Created \(name) with \(book.name)") {
+            modelContext.delete(group)
+        }
     }
 
     // MARK: - Logging

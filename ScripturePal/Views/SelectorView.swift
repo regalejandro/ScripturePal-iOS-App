@@ -406,7 +406,8 @@ struct SelectorView: View {
                                 selectedGroupsBackup: $selectedGroupsBackup,
                                 selectedCustomGroups: selectedCustomGroupsBinding,
                                 includeCurrentlyReading: $includeCurrentlyReadingFilter,
-                                allGroups: bible.groups(for: selectedTranslation)
+                                allGroups: bible.groups(for: selectedTranslation),
+                                books: bible.books(for: selectedTranslation)
                             )
                         }
                         .tint(themeManager.current.primary)

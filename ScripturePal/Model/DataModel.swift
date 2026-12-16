@@ -31,3 +31,14 @@ struct ChapterPointer: Codable {
     let chapter: Int
     let canonicalKey: String
 }
+
+extension Book {
+    /// Full testament name, expanded from the stored abbreviation (e.g. "OT").
+    var testamentLabel: String {
+        switch section.trimmingCharacters(in: .whitespaces).uppercased() {
+        case "OT", "OLD", "OLD TESTAMENT": return "Old Testament"
+        case "NT", "NEW", "NEW TESTAMENT": return "New Testament"
+        default: return section
+        }
+    }
+}
