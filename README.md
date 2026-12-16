@@ -26,12 +26,16 @@ ScripturePal helps users build a consistent reading habit by removing the fricti
 - Old Testament / New Testament progress breakdowns.
 - A unified reading log that merges individual chapter reads and full book completions into one chronological history, filterable by book.
 
+### Widgets & Reminders
+- **Home Screen widgets** — a small streak widget, a medium widget pairing the streak with the 40-day heatmap, and a medium Currently Reading widget showing progress through the books you're in. The streak flame turns to an outline when a streak is alive but today isn't read yet, and updates at midnight without opening the app.
+- **Daily reading reminders** — set one to four times a day, from Settings or during onboarding. A reminder is skipped on days you've already read.
+
 ### Organization
 - **Library** with search, testament/group filtering, and adjustable grid density.
 - **Custom reading groups** — user-created collections of books for personalized reading plans, with drag-to-reorder support.
 
 ### Personalization
-- A guided onboarding flow that introduces the app's features and walks new users through choosing a translation and visual theme.
+- A guided onboarding flow that introduces the app's features and walks new users through choosing a translation, a visual theme, and an optional daily reminder.
 - Multiple built-in color themes, each with dedicated light and dark variants, previewed live against real app components before the user commits to one, plus a System / Light / Dark appearance setting.
 - Tactile feedback (haptics) tuned distinctly for different action types, so confirmations feel consistent throughout the app.
 
@@ -44,6 +48,7 @@ ScripturePal helps users build a consistent reading habit by removing the fricti
 
 - **SwiftUI** for the entire interface, including custom theming, adaptive layouts, and animated transitions.
 - **SwiftData** for local persistence of reading history, reading sessions, completions, and custom groups.
+- **WidgetKit** and local notifications for the widgets and reminders. The widgets read a small snapshot the app writes to a shared App Group container, so the main database never has to move.
 - **Swift** throughout, with no third-party dependencies.
 
 ## Engineering Notes

@@ -106,83 +106,17 @@ struct StatsView: View {
     // MARK: - Last 40 days
 
     private var last40Days: (counts: [Int], totalReads: Int, activeDays: Int, bestDay: Int) {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-
-        var dayCount: [Date: Int] = [:]
-        for record in records {
-            dayCount[cal.startOfDay(for: record.date), default: 0] += 1
-        }
-
-        let counts: [Int] = (0..<40).reversed().map { offset in
-            let day = cal.date(byAdding: .day, value: -offset, to: today)!
-            return dayCount[day] ?? 0
-        }
-
+        let counts = ReadingStats.dayCounts(readDates: records.map(\.date), days: 40)
         return (counts, counts.reduce(0, +), counts.filter { $0 > 0 }.count, counts.max() ?? 0)
-    }
-
-    /// Streak length plus the dates that bound it.
-    private struct StreakInfo {
-        var current: Int = 0
-        var currentStart: Date?
-        var best: Int = 0
-        var bestStart: Date?
-        var bestEnd: Date?
     }
 
     /// True once any chapter has been logged today.
     private var readToday: Bool {
-        records.contains { Calendar.current.isDateInToday($0.date) }
+        ReadingStats.readToday(readDates: records.map(\.date))
     }
 
     private var streakInfo: StreakInfo {
-        let cal = Calendar.current
-        let days = Set(records.map { cal.startOfDay(for: $0.date) }).sorted()
-        guard !days.isEmpty else { return StreakInfo() }
-        let daySet = Set(days)
-
-        var info = StreakInfo()
-
-        // ── Current streak ──────────────────────────────────────────────────
-        // If today has reads, count from today. If not, count from yesterday —
-        // the streak is still alive until a full day passes with no reads.
-        let today = cal.startOfDay(for: .now)
-        let yesterday = cal.date(byAdding: .day, value: -1, to: today)!
-        let startDay = daySet.contains(today) ? today
-                     : (daySet.contains(yesterday) ? yesterday : nil)
-
-        if let startDay {
-            var checkDay = startDay
-            while daySet.contains(checkDay) {
-                info.current += 1
-                info.currentStart = checkDay
-                checkDay = cal.date(byAdding: .day, value: -1, to: checkDay)!
-            }
-        }
-
-        // ── Best streak (with its date range) ───────────────────────────────
-        var best = 1, run = 1
-        var runStart = days[0]
-        info.bestStart = days[0]
-        info.bestEnd = days[0]
-        for i in 1..<days.count {
-            let gap = cal.dateComponents([.day], from: days[i - 1], to: days[i]).day ?? 0
-            if gap == 1 {
-                run += 1
-            } else {
-                run = 1
-                runStart = days[i]
-            }
-            if run > best {
-                best = run
-                info.bestStart = runStart
-                info.bestEnd = days[i]
-            }
-        }
-        info.best = best
-
-        return info
+        ReadingStats.streak(readDates: records.map(\.date))
     }
 
     // MARK: - Grid lookup

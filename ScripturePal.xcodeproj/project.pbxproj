@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		3D995494A9B9C893924EA254 /* ScripturePalWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A2624334516220013CF84BAF /* ScripturePalWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		55DBBE919B1D9C8906EA656D /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 46E502BB87E3E00784549537 /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		982867952ECBF6C2001DB555 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,12 +26,35 @@
 			remoteGlobalIDString = 982867862ECBF6BF001DB555;
 			remoteInfo = ScripturePal;
 		};
+		A1E865D59970BE18083A3B7C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9828677F2ECBF6BF001DB555 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A3E9108F5B1AB60B3E920796;
+			remoteInfo = ScripturePalWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		D8C8210B2D39BE6D4E64D79A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3D995494A9B9C893924EA254 /* ScripturePalWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		46E502BB87E3E00784549537 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		982867872ECBF6BF001DB555 /* ScripturePal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScripturePal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		982867942ECBF6C2001DB555 /* ScripturePalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScripturePalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9828679E2ECBF6C2001DB555 /* ScripturePalUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScripturePalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2624334516220013CF84BAF /* ScripturePalWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScripturePalWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -35,9 +63,27 @@
 			path = ScripturePal;
 			sourceTree = "<group>";
 		};
+		9F804CADED20F628BBF10A06 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		CFF3D7B7B1337E91D3DE4AC7 /* ScripturePalWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ScripturePalWidgets;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		5734288A9036D92D41D45135 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				55DBBE919B1D9C8906EA656D /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		982867842ECBF6BF001DB555 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -62,11 +108,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		54449C9A44646AA05B5DB6BD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				FA66AC0B532AA95DB7B3A6B2 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		9828677E2ECBF6BF001DB555 = {
 			isa = PBXGroup;
 			children = (
 				982867892ECBF6BF001DB555 /* ScripturePal */,
 				982867882ECBF6BF001DB555 /* Products */,
+				CFF3D7B7B1337E91D3DE4AC7 /* ScripturePalWidgets */,
+				9F804CADED20F628BBF10A06 /* Shared */,
+				54449C9A44646AA05B5DB6BD /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -76,8 +133,17 @@
 				982867872ECBF6BF001DB555 /* ScripturePal.app */,
 				982867942ECBF6C2001DB555 /* ScripturePalTests.xctest */,
 				9828679E2ECBF6C2001DB555 /* ScripturePalUITests.xctest */,
+				A2624334516220013CF84BAF /* ScripturePalWidgets.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FA66AC0B532AA95DB7B3A6B2 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				46E502BB87E3E00784549537 /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -90,17 +156,18 @@
 				982867832ECBF6BF001DB555 /* Sources */,
 				982867842ECBF6BF001DB555 /* Frameworks */,
 				982867852ECBF6BF001DB555 /* Resources */,
+				D8C8210B2D39BE6D4E64D79A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B5B114A96778EBD0482B6F1C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				982867892ECBF6BF001DB555 /* ScripturePal */,
+				9F804CADED20F628BBF10A06 /* Shared */,
 			);
 			name = ScripturePal;
-			packageProductDependencies = (
-			);
 			productName = ScripturePal;
 			productReference = 982867872ECBF6BF001DB555 /* ScripturePal.app */;
 			productType = "com.apple.product-type.application";
@@ -119,8 +186,6 @@
 				982867962ECBF6C2001DB555 /* PBXTargetDependency */,
 			);
 			name = ScripturePalTests;
-			packageProductDependencies = (
-			);
 			productName = ScripturePalTests;
 			productReference = 982867942ECBF6C2001DB555 /* ScripturePalTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -139,11 +204,30 @@
 				982867A02ECBF6C2001DB555 /* PBXTargetDependency */,
 			);
 			name = ScripturePalUITests;
-			packageProductDependencies = (
-			);
 			productName = ScripturePalUITests;
 			productReference = 9828679E2ECBF6C2001DB555 /* ScripturePalUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A3E9108F5B1AB60B3E920796 /* ScripturePalWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 205182E5F8230063EF1D4A9A /* Build configuration list for PBXNativeTarget "ScripturePalWidgets" */;
+			buildPhases = (
+				77B736D93DFAA37E2AA9F8BF /* Sources */,
+				5734288A9036D92D41D45135 /* Frameworks */,
+				89C38AD3D23CD1277BCC65E5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				9F804CADED20F628BBF10A06 /* Shared */,
+				CFF3D7B7B1337E91D3DE4AC7 /* ScripturePalWidgets */,
+			);
+			name = ScripturePalWidgets;
+			productName = ScripturePalWidgets;
+			productReference = A2624334516220013CF84BAF /* ScripturePalWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -186,11 +270,19 @@
 				982867862ECBF6BF001DB555 /* ScripturePal */,
 				982867932ECBF6C2001DB555 /* ScripturePalTests */,
 				9828679D2ECBF6C2001DB555 /* ScripturePalUITests */,
+				A3E9108F5B1AB60B3E920796 /* ScripturePalWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		89C38AD3D23CD1277BCC65E5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		982867852ECBF6BF001DB555 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -215,6 +307,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		77B736D93DFAA37E2AA9F8BF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		982867832ECBF6BF001DB555 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -249,9 +348,82 @@
 			target = 982867862ECBF6BF001DB555 /* ScripturePal */;
 			targetProxy = 9828679F2ECBF6C2001DB555 /* PBXContainerItemProxy */;
 		};
+		B5B114A96778EBD0482B6F1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ScripturePalWidgets;
+			target = A3E9108F5B1AB60B3E920796 /* ScripturePalWidgets */;
+			targetProxy = A1E865D59970BE18083A3B7C /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		21C1FFBBD1B1609B16353FD1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Config/ScripturePalWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C8NU5AF5TR;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/WidgetInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScripturePal;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = AlejandroRegalado.ScripturePal.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3ACA1C3244B03A3897AB610A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Config/ScripturePalWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C8NU5AF5TR;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/WidgetInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScripturePal;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = AlejandroRegalado.ScripturePal.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		982867A62ECBF6C2001DB555 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -381,6 +553,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/ScripturePal.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C8NU5AF5TR;
@@ -417,6 +590,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/ScripturePal.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C8NU5AF5TR;
@@ -534,6 +708,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		205182E5F8230063EF1D4A9A /* Build configuration list for PBXNativeTarget "ScripturePalWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3ACA1C3244B03A3897AB610A /* Release */,
+				21C1FFBBD1B1609B16353FD1 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		982867822ECBF6BF001DB555 /* Build configuration list for PBXProject "ScripturePal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

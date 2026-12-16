@@ -6,11 +6,14 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     @State private var selection = 0
@@ -97,6 +100,21 @@ struct ContentView: View {
         }
         .onChange(of: colorScheme) {
             themeManager.apply(systemScheme: colorScheme)
+        }
+        // Keep the widget snapshot and reminders in step with the data; always
+        // runs before the user can see the Home Screen (see AppSync).
+        .task { await AppSync.refresh(context: modelContext) }
+        .onChange(of: scenePhase) {
+            Task { await AppSync.refresh(context: modelContext) }
+        }
+        // Widget taps: scripturepal://stats and scripturepal://library.
+        .onOpenURL { url in
+            guard hasCompletedOnboarding else { return }
+            switch url.host {
+            case "library": selection = 1
+            case "stats":   selection = 2
+            default: break
+            }
         }
         // Shown once on first launch; OnboardingView flips the same
         // AppStorage flag when finished, which dismisses this automatically.

@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct OnboardingView: View {
 
@@ -20,11 +21,12 @@ struct OnboardingView: View {
 
     @StateObject private var bible = BibleManager()
     @State private var pageIndex = 0
+    @Environment(\.modelContext) private var modelContext
 
     private var theme: Theme { themeManager.current }
 
     private enum Step {
-        case welcome, features, translation, theme
+        case welcome, features, translation, theme, reminders
     }
 
     private var categorizedTranslations: [String: [String]] {
@@ -32,7 +34,7 @@ struct OnboardingView: View {
         return Dictionary(grouping: all, by: { bible.tradition(of: $0) })
     }
 
-    private let steps: [Step] = [.welcome, .features, .translation, .theme]
+    private let steps: [Step] = [.welcome, .features, .translation, .theme, .reminders]
 
     private var clampedIndex: Int {
         min(pageIndex, steps.count - 1)
@@ -126,6 +128,8 @@ struct OnboardingView: View {
             )
         case .theme:
             ThemePage(themeManager: themeManager, colorScheme: colorScheme)
+        case .reminders:
+            RemindersPage(theme: theme)
         }
     }
 
@@ -141,6 +145,8 @@ struct OnboardingView: View {
     private func goNext() {
         Haptics.selectionChanged()
         if isLastStep {
+            // Schedules the first reminder if the user turned them on.
+            Task { await AppSync.refresh(context: modelContext) }
             hasCompletedOnboarding = true
         } else {
             pageIndex = clampedIndex + 1
@@ -327,6 +333,52 @@ private struct SelectableRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: - RemindersPage
+
+/// Optional last step: opt in to a daily reminder. Off by default; the system
+/// permission prompt only appears if the user turns the toggle on.
+private struct RemindersPage: View {
+    let theme: Theme
+
+    @AppStorage("remindersEnabled") private var enabled = false
+    @AppStorage("reminderTimes") private var timesJSON = "[]"
+
+    private var timeBinding: Binding<ReminderTime> {
+        Binding(
+            get: { ReminderPlanner.decode(timesJSON).first ?? .defaultEvening },
+            // Onboarding edits a single time; Settings holds the rest.
+            set: { timesJSON = ReminderPlanner.encode([$0]) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Spacer()
+            Text("Want a daily nudge?")
+                .font(.system(.title, design: .serif).weight(.bold))
+                .foregroundColor(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("A short reminder at a time you choose, only if you haven't logged a read yet today. You can change this any time in Settings.")
+                .font(.subheadline)
+                .foregroundColor(theme.textSecondary)
+
+            VStack(spacing: 12) {
+                ReminderToggleRow(theme: theme)
+                if enabled {
+                    Divider()
+                    ReminderTimePickerRow(time: timeBinding)
+                }
+            }
+            .foregroundColor(theme.textPrimary)
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 14).fill(theme.secondary.opacity(0.15)))
+
+            Spacer()
+            Spacer()
+        }
     }
 }
 

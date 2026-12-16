@@ -511,6 +511,16 @@
         }
       }
     },
+    "A chapter is waiting for you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un capítulo te está esperando."
+          }
+        }
+      }
+    },
     "A full reading only counts if you start a session. The chapter you just logged will be included." : {
       "localizations" : {
         "es" : {
@@ -527,6 +537,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya existe un grupo con este nombre."
+          }
+        }
+      }
+    },
+    "A short reminder at a time you choose, only if you haven't logged a read yet today. You can change this any time in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aviso breve a la hora que elijas, solo si aún no has registrado una lectura hoy. Puedes cambiarlo cuando quieras en Ajustes."
           }
         }
       }
@@ -623,6 +643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar libros"
+          }
+        }
+      }
+    },
+    "Add time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir hora"
           }
         }
       }
@@ -1175,6 +1205,16 @@
         }
       }
     },
+    "Daily reminder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio diario"
+          }
+        }
+      }
+    },
     "Dark" : {
       "localizations" : {
         "es" : {
@@ -1432,6 +1472,16 @@
         }
       }
     },
+    "Get a nudge at the times you choose. It's skipped if you've already logged a read today." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe un aviso a las horas que elijas. No se envía si ya registraste una lectura hoy."
+          }
+        }
+      }
+    },
     "Get a single chapter chosen for you, so you always know where to start." : {
       "localizations" : {
         "es" : {
@@ -1540,6 +1590,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir leyendo"
+          }
+        }
+      }
+    },
+    "Keep your reading habit going." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén tu hábito de lectura."
           }
         }
       }
@@ -2094,6 +2154,16 @@
         }
       }
     },
+    "Notifications are turned off for ScripturePal in iOS Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de ScripturePal están desactivadas en Ajustes de iOS."
+          }
+        }
+      }
+    },
     "Offers to start the next book after you finish one." : {
       "localizations" : {
         "es" : {
@@ -2130,6 +2200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un cuadro por capítulo. Los cuadros más oscuros se han leído más veces. Toca un libro para abrirlo."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
           }
         }
       }
@@ -2475,6 +2555,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecturas por año"
+          }
+        }
+      }
+    },
+    "Reminder time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora del recordatorio"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios"
           }
         }
       }
@@ -2836,6 +2936,16 @@
         }
       }
     },
+    "Take a few minutes to read today." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dedica unos minutos a leer hoy."
+          }
+        }
+      }
+    },
     "Tap a chapter to log a reading." : {
       "localizations" : {
         "es" : {
@@ -2938,6 +3048,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamaño de mosaico"
+          }
+        }
+      }
+    },
+    "Time for today's chapter." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hora del capítulo de hoy."
           }
         }
       }
@@ -3055,6 +3175,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versión"
+          }
+        }
+      }
+    },
+    "Want a daily nudge?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres un recordatorio diario?"
           }
         }
       }

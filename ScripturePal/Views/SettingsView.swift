@@ -18,6 +18,9 @@ struct SettingsView: View {
     @AppStorage("suggestNextBook") var suggestNextBook = true
     /// Whether the Selector screen lists recently selected chapters. On by default.
     @AppStorage("showRecentSelections") var showRecentSelections = true
+    @AppStorage("remindersEnabled") private var remindersEnabled = false
+    /// JSON-encoded `[ReminderTime]` (see ReminderPlanner).
+    @AppStorage("reminderTimes") private var reminderTimesJSON = "[]"
     @StateObject var bible = BibleManager()
 
     @Environment(\.colorScheme) private var colorScheme
@@ -63,6 +66,7 @@ struct SettingsView: View {
                 groupsSection
                 themeSection
                 generalSection
+                remindersSection
                 historySection
                 aboutSection
             }
@@ -179,6 +183,56 @@ struct SettingsView: View {
             .tint(theme.primary)
         }
         .foregroundColor(theme.textPrimary)
+    }
+
+    // MARK: - Reminders
+
+    private var reminderTimes: Binding<[ReminderTime]> {
+        Binding(
+            get: { ReminderPlanner.decode(reminderTimesJSON) },
+            set: { reminderTimesJSON = ReminderPlanner.encode($0) }
+        )
+    }
+
+    private var remindersSection: some View {
+        Section(header: Text("Reminders")) {
+            ReminderToggleRow(theme: theme, detail: String(localized: "Get a nudge at the times you choose. It's skipped if you've already logged a read today."))
+
+            if remindersEnabled {
+                let times = reminderTimes
+                ForEach(times.wrappedValue.indices, id: \.self) { index in
+                    ReminderTimePickerRow(time: Binding(
+                        get: { index < times.wrappedValue.count ? times.wrappedValue[index] : .defaultEvening },
+                        set: { newValue in
+                            var all = times.wrappedValue
+                            guard index < all.count else { return }
+                            all[index] = newValue
+                            times.wrappedValue = all
+                        }
+                    ))
+                    .deleteDisabled(times.wrappedValue.count <= 1)
+                }
+                .onDelete { offsets in
+                    var all = times.wrappedValue
+                    all.remove(atOffsets: offsets)
+                    if !all.isEmpty { times.wrappedValue = all }
+                }
+
+                if times.wrappedValue.count < ReminderPlanner.maxTimes {
+                    Button {
+                        var all = times.wrappedValue
+                        all.append(.defaultEvening)
+                        times.wrappedValue = all
+                    } label: {
+                        Label("Add time", systemImage: "plus.circle")
+                    }
+                    .foregroundColor(theme.primary)
+                }
+            }
+        }
+        .foregroundColor(theme.textPrimary)
+        // Any change reschedules right away rather than waiting for the app to background.
+        .onChange(of: reminderTimesJSON) { Task { await AppSync.refresh(context: modelContext) } }
     }
 
     private func toggleLabel(_ title: String, detail: String) -> some View {
