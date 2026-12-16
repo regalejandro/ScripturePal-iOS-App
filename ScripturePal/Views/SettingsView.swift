@@ -32,9 +32,6 @@ struct SettingsView: View {
     @State private var showingClearAlert = false
     @State private var justCleared = false
 
-    // TEMP (remove with the "Temporary" section below): reopens onboarding.
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
-
     /// Scales the theme swatches with Dynamic Type.
     @ScaledMetric(relativeTo: .body) private var swatchScale: CGFloat = 1
 
@@ -62,7 +59,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                tempOnboardingSection
                 translationSection
                 groupsSection
                 themeSection
@@ -72,28 +68,6 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .sheetCloseButton { dismiss() }
-        }
-    }
-
-    // MARK: - TEMP: open onboarding
-
-    /// TEMPORARY. Closes Settings, then flips the first-launch flag so the
-    /// onboarding cover appears again. Choices made there are real settings.
-    private var tempOnboardingSection: some View {
-        Section {
-            Button {
-                dismiss()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    hasCompletedOnboarding = false
-                }
-            } label: {
-                Label("Open Onboarding", systemImage: "hand.wave")
-                    .foregroundColor(theme.primary)
-            }
-        } header: {
-            Text("Temporary")
-        } footer: {
-            Text("For reviewing the onboarding flow. Anything you pick there changes your real settings.")
         }
     }
 

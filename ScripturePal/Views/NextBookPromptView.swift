@@ -42,6 +42,7 @@ final class NextBookPrompt: ObservableObject {
 // MARK: - NextBookPromptView
 
 /// Centered card asking whether to start the next book, over a dimmed backdrop.
+/// Only "Start Reading" and "Not Now" dismiss it.
 struct NextBookPromptView: View {
 
     let book: Book
@@ -59,76 +60,113 @@ struct NextBookPromptView: View {
     /// transition so only the card scales — the backdrop just fades.
     @State private var appeared = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var theme: Theme { themeManager.current }
 
     var body: some View {
         ZStack {
-            // Backdrop. Tapping it declines, same as "Not Now".
+            // Backdrop. Deliberately not tappable: this appears right after the
+            // finish celebration, so a stray tap shouldn't throw the offer away.
+            // "Not Now" is the one way to decline.
             Color.black.opacity(0.35)
                 .ignoresSafeArea()
-                .onTapGesture { onClose() }
+                .accessibilityHidden(true)
 
-            VStack(spacing: 16) {
-
-                Text("You finished \(finishedBookName)")
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(theme.textSecondary)
-
-                Text("Would you like to start reading \(book.name)?")
-                    .font(.system(size: 22, weight: .semibold, design: .serif))
-                    .foregroundColor(theme.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                BookTile(
-                    book: book,
-                    size: .large,
-                    height: LibraryTileSize.large.targetWidth * LibraryTileSize.large.aspectRatio,
-                    isCurrentlyReading: started,
-                    theme: theme
-                )
-                .frame(width: LibraryTileSize.large.targetWidth)
-                .padding(.vertical, 2)
-
-                VStack(spacing: 8) {
-                    Button {
-                        startReading()
-                    } label: {
-                        Text("Start Reading")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 46)
-                    }
-                    .glassProminentOrFallback(tint: theme.primary)
-
-                    Button("Not Now") { onClose() }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundColor(theme.textSecondary)
-                        .padding(.vertical, 6)
+            // Scrolls only when the card doesn't fit (large text, landscape).
+            GeometryReader { proxy in
+                ScrollView {
+                    card
+                        .padding(.horizontal, 32)
+                        .padding(.vertical, 16)
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
                 }
-                .padding(.top, 2)
-                // No second tap while the tile is morphing on its way out.
-                .disabled(started)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(22)
-            .frame(maxWidth: 340)
-            .background(
-                RoundedRectangle(cornerRadius: 24)
-                    .fill(theme.background)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 24)
-                    .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(0.18), radius: 20, y: 8)
-            .padding(.horizontal, 32)
-            .scaleEffect(appeared ? 1 : 0.92)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            if reduceMotion {
                 appeared = true
+            } else {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                    appeared = true
+                }
             }
         }
+    }
+
+    private var card: some View {
+        VStack(spacing: 14) {
+
+            VStack(spacing: 6) {
+                Text("You finished \(finishedBookName)")
+                    .font(.system(.title2, design: .serif).weight(.semibold))
+                    .foregroundColor(theme.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+
+                Text("Next up is \(book.name). Would you like to start reading it?")
+                    .font(.subheadline)
+                    .foregroundColor(theme.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+
+            // Decorative here: the text above already names the book.
+            BookTile(
+                book: book,
+                size: .large,
+                height: LibraryTileSize.large.targetWidth * LibraryTileSize.large.aspectRatio,
+                isCurrentlyReading: started,
+                theme: theme
+            )
+            .frame(width: LibraryTileSize.large.targetWidth)
+            .padding(.vertical, 2)
+            .accessibilityHidden(true)
+
+            VStack(spacing: 4) {
+                Button {
+                    startReading()
+                } label: {
+                    Text("Start Reading")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                }
+                .glassProminentOrFallback(tint: theme.primary)
+
+                Button("Not Now") { onClose() }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundColor(theme.textSecondary)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+
+                Text("You can turn off suggestions in Settings.")
+                    .font(.caption)
+                    .foregroundColor(theme.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.top, 2)
+            // No second tap while the tile is morphing on its way out.
+            .disabled(started)
+        }
+        .padding(22)
+        .frame(maxWidth: 340)
+        .background(
+            RoundedRectangle(cornerRadius: 24)
+                .fill(theme.background)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(theme.secondary.opacity(0.9), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.18), radius: 20, y: 8)
+        .scaleEffect(reduceMotion || appeared ? 1 : 0.92)
+        // Modal for VoiceOver: nothing behind the popup is reachable, and the
+        // two-finger "Z" escape gesture declines like "Not Now".
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { onClose() }
     }
 
     private func startReading() {
@@ -138,7 +176,7 @@ struct NextBookPromptView: View {
 
         // Let the tile's book symbol morph into the circled "currently
         // reading" one, then clear the popup once it's settled.
-        withAnimation(.snappy(duration: 0.35)) { started = true }
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.35)) { started = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { onClose() }
     }
 }
