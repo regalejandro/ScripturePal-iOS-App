@@ -7,11 +7,13 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct SettingsView: View {
     @AppStorage("selectedTradition") var selectedTradition = "Catholic"
     @AppStorage("selectedTranslation") var selectedTranslation = "Douay-Rheims/Knox"
     @AppStorage("selectedTheme") var selectedTheme = "parchment"
+    @AppStorage("themePreference") private var themePreference: ThemePreference = .system
     /// Whether finishing a book offers to start the next one. On by default.
     @AppStorage("suggestNextBook") var suggestNextBook = true
     /// Whether the Selector screen lists recently selected chapters. On by default.
@@ -23,161 +25,281 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var themeManager: ThemeManager
 
+    @Query private var records: [ReadingRecord]
+    @Query private var completions: [BookCompletion]
+    @Query private var sessions: [CurrentlyReading]
+
     @State private var showingClearAlert = false
-    
-    var availableTranslations: [String] {
-        bible.sortedTranslationNames(bible.data.map { Array($0.translations.keys) } ?? [])
+    @State private var justCleared = false
+
+    // TEMP (remove with the "Temporary" section below): reopens onboarding.
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
+
+    /// Scales the theme swatches with Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var swatchScale: CGFloat = 1
+
+    private var theme: Theme { themeManager.current }
+
+    private let traditionOrder = ["Catholic", "Orthodox", "Protestant"]
+
+    private var categorizedTranslations: [String: [String]] {
+        let all = bible.sortedTranslationNames(bible.data.map { Array($0.translations.keys) } ?? [])
+        return Dictionary(grouping: all, by: { bible.tradition(of: $0) })
     }
 
-    var categorizedTranslations: [String: [String]] {
-        let all = bible.sortedTranslationNames(bible.data.map { Array($0.translations.keys) } ?? [])
-
-        return Dictionary(
-            grouping: all,
-            by: { bible.tradition(of: $0) }
+    /// One picker for both choices: picking a translation also records which
+    /// tradition it belongs to.
+    private var translationBinding: Binding<String> {
+        Binding(
+            get: { selectedTranslation },
+            set: { name in
+                selectedTranslation = name
+                selectedTradition = bible.tradition(of: name)
+            }
         )
     }
 
-    
-    
     var body: some View {
-        NavigationView {
-            VStack {
-                List {
-                    /* Tradition */
-                    Section(
-                        header: Text("Tradition"),
-                        footer: Text("Tradition selection is purely for determining which translations are presented to you.")
-                    ) {
-                        Picker("Tradition", selection: $selectedTradition) {
-                            ForEach(["Catholic", "Orthodox", "Protestant"], id: \.self) { tradition in
-                                Text(tradition).tag(tradition)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                    }
-                    .foregroundColor(themeManager.current.textPrimary)
+        NavigationStack {
+            List {
+                tempOnboardingSection
+                translationSection
+                groupsSection
+                themeSection
+                generalSection
+                historySection
+                aboutSection
+            }
+            .navigationTitle("Settings")
+            .sheetCloseButton { dismiss() }
+        }
+    }
 
-                    /* Translation */
-                    if let translations = categorizedTranslations[selectedTradition], !translations.isEmpty {
-                        Section(
-                            header: Text("\(selectedTradition) Translations"),
-                            footer: Text(translationFooter)
-                        ) {
-                            Picker("Translation", selection: $selectedTranslation) {
-                                ForEach(translations, id: \.self) { translationID in
-                                    Text(translationID).tag(translationID)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                        }
-                        .foregroundColor(themeManager.current.textPrimary)
-                    }
+    // MARK: - TEMP: open onboarding
 
-                    /* Groups */
-                    Section(header: Text("Groups")) {
-                        NavigationLink {
-                            GroupManagerView()
-                        } label: {
-                            Label("Manage Groups", systemImage: "rectangle.3.group")
-                        }
-                    }
-                    .foregroundColor(themeManager.current.textPrimary)
-
-                    /* Themes */
-                    Section(header: Text("App Theme")) {
-                        ForEach(AppTheme.allCases, id: \.self) { theme in
-                            HStack(spacing: 10) {
-                                Text(theme.displayName)
-                                    .frame(width: 120, alignment: .leading)
-                                    .lineLimit(1)
-                                ThemeSwatch(appTheme: theme, colorScheme: colorScheme)
-                                Spacer()
-                                if theme.rawValue == selectedTheme {
-                                    Image(systemName: "checkmark")
-                                        .foregroundColor(themeManager.current.primary)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    themeManager.setBaseTheme(
-                                        theme,
-                                        systemScheme: colorScheme
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    .foregroundColor(themeManager.current.textPrimary)
-
-                    /* General */
-                    Section(
-                        header: Text("General"),
-                        footer: Text(generalFooter)
-                    ) {
-                        Toggle("Recent Selections", isOn: $showRecentSelections)
-                            .tint(themeManager.current.primary)
-
-                        Toggle("Suggest Next Book", isOn: $suggestNextBook)
-                            .tint(themeManager.current.primary)
-                    }
-                    .foregroundColor(themeManager.current.textPrimary)
-
-                    /* Danger Zone */
-                    Section (header: Text("Reading History")){
-                        Button {
-                            showingClearAlert = true
-                        } label: {
-                            HStack {
-                                Spacer()
-                                Text("Clear Reading History")
-                                    .foregroundColor(themeManager.current.warning)
-                                Spacer()
-                            }
-                        }
-                    }
-                    .foregroundColor(themeManager.current.textPrimary)
-                    .alert("Clear Reading History?", isPresented: $showingClearAlert) {
-                        Button("Clear", role: .destructive) {
-                            try? modelContext.delete(model: ReadingRecord.self)
-                            try? modelContext.delete(model: BookCompletion.self)
-                        }
-                        Button("Cancel", role: .cancel) { }
-                    } message: {
-                        Text("This will permanently delete all of your reading history and cannot be undone.")
-                    }
-
+    /// TEMPORARY. Closes Settings, then flips the first-launch flag so the
+    /// onboarding cover appears again. Choices made there are real settings.
+    private var tempOnboardingSection: some View {
+        Section {
+            Button {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    hasCompletedOnboarding = false
                 }
-                .navigationTitle("Settings")
-                .sheetCloseButton { dismiss() }
-                // Keep the translation consistent with the chosen tradition:
-                // selecting a tradition snaps to its first translation.
-                .onChange(of: selectedTradition) { _, newTradition in
-                    if let first = categorizedTranslations[newTradition]?.first,
-                       !(categorizedTranslations[newTradition]?.contains(selectedTranslation) ?? false) {
-                        selectedTranslation = first
+            } label: {
+                Label("Open Onboarding", systemImage: "hand.wave")
+                    .foregroundColor(theme.primary)
+            }
+        } header: {
+            Text("Temporary")
+        } footer: {
+            Text("For reviewing the onboarding flow. Anything you pick there changes your real settings.")
+        }
+    }
+
+    // MARK: - Translation
+
+    private var translationSection: some View {
+        Section {
+            Picker("Translation", selection: translationBinding) {
+                ForEach(traditionOrder, id: \.self) { tradition in
+                    if let names = categorizedTranslations[tradition], !names.isEmpty {
+                        Section(tradition) {
+                            ForEach(names, id: \.self) { name in
+                                Text(name).tag(name)
+                            }
+                        }
                     }
                 }
             }
-
+            .pickerStyle(.menu)
+        } header: {
+            Text("Translation")
+        } footer: {
+            Text(translationFooter)
         }
+        .foregroundColor(theme.textPrimary)
     }
 
-    /// Explains both General toggles, in the order they're listed, since a
-    /// Section footer covers the whole section.
-    private var generalFooter: String {
-        "Recent Selections lists your latest chosen chapters beneath the Choose Chapter button. "
-        + "Suggest Next Book offers to start the next book of the Bible after you finish one."
-    }
-
-    /// Disclaimer shown beneath the translation picker.
+    /// What the chosen translation contains, plus the reassurance that matters
+    /// when switching: progress is tracked per book, not per translation.
     private var translationFooter: String {
-        let base = "Different translations may contain different books, number chapters differently, and contain a different cannon."
-        if selectedTradition == "Protestant" {
-            return base + " The vast majority of English protestant translations share the same book names and chapter numbering."
+        let books = bible.books(for: selectedTranslation)
+        let chapters = books.reduce(0) { $0 + $1.chapters }
+        var text = "\(books.count) books · \(chapters.formatted()) chapters. "
+        text += "Translations can differ in which books they include and how chapters are numbered. "
+        if bible.tradition(of: selectedTranslation) == "Protestant" {
+            text += "Most English Protestant translations share the same books and numbering. "
         }
-        return base
+        text += "Your reading history stays with you if you switch."
+        return text
+    }
+
+    // MARK: - Groups
+
+    private var groupsSection: some View {
+        Section(header: Text("Groups")) {
+            NavigationLink {
+                GroupManagerView()
+            } label: {
+                Label("Manage Groups", systemImage: "rectangle.3.group")
+            }
+        }
+        .foregroundColor(theme.textPrimary)
+    }
+
+    // MARK: - Appearance & theme
+
+    private var themeSection: some View {
+        Section(header: Text("Appearance")) {
+            Picker("Appearance", selection: $themePreference) {
+                ForEach(ThemePreference.allCases, id: \.self) { preference in
+                    Text(preference.title).tag(preference)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            ForEach(AppTheme.allCases, id: \.self) { appTheme in
+                let isSelected = appTheme.rawValue == selectedTheme
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        themeManager.setBaseTheme(appTheme, systemScheme: colorScheme)
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(appTheme.displayName)
+                            .foregroundColor(theme.textPrimary)
+                        Spacer(minLength: 8)
+                        ThemeSwatch(appTheme: appTheme, colorScheme: colorScheme, scale: swatchScale)
+                        // Fixed slot so swatches line up whether or not a row is selected.
+                        Image(systemName: "checkmark")
+                            .foregroundColor(theme.primary)
+                            .opacity(isSelected ? 1 : 0)
+                            .frame(width: 20)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(appTheme.displayName)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .foregroundColor(theme.textPrimary)
+    }
+
+    // MARK: - General
+
+    private var generalSection: some View {
+        Section(header: Text("General")) {
+            Toggle(isOn: $showRecentSelections) {
+                toggleLabel("Show Recent Chapters",
+                            detail: "Lists your latest chosen chapters under Choose Chapter.")
+            }
+            .tint(theme.primary)
+
+            Toggle(isOn: $suggestNextBook) {
+                toggleLabel("Suggest Next Book",
+                            detail: "Offers to start the next book after you finish one.")
+            }
+            .tint(theme.primary)
+        }
+        .foregroundColor(theme.textPrimary)
+    }
+
+    private func toggleLabel(_ title: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(detail)
+                .font(.caption)
+                .foregroundColor(theme.textSecondary)
+        }
+    }
+
+    // MARK: - Reading history
+
+    private var historySection: some View {
+        Section {
+            Button {
+                showingClearAlert = true
+            } label: {
+                HStack {
+                    Spacer()
+                    Text("Clear Reading History")
+                        .foregroundColor(records.isEmpty && completions.isEmpty ? theme.textSecondary : theme.warning)
+                    Spacer()
+                }
+            }
+            .disabled(records.isEmpty && completions.isEmpty)
+        } header: {
+            Text("Reading History")
+        } footer: {
+            if justCleared {
+                Text("Reading history cleared.")
+            } else if records.isEmpty && completions.isEmpty {
+                Text("Nothing to clear yet.")
+            }
+        }
+        .foregroundColor(theme.textPrimary)
+        .alert("Clear Reading History?", isPresented: $showingClearAlert) {
+            Button("Delete History", role: .destructive) { clearHistory() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This deletes \(records.count) logged \(records.count == 1 ? "read" : "reads") and \(completions.count) finished \(completions.count == 1 ? "book" : "books"). It can't be undone.")
+        }
+    }
+
+    private func clearHistory() {
+        try? modelContext.delete(model: ReadingRecord.self)
+        try? modelContext.delete(model: BookCompletion.self)
+        // Finished sessions have no completion to point at any more, so they
+        // go back to in-progress (same rule as deleting a completion).
+        for session in sessions { session.completed = false }
+        Haptics.chapterLogged()
+        justCleared = true
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            justCleared = false
+        }
+    }
+
+    // MARK: - About
+
+    private var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        return "\(version) (\(build))"
+    }
+
+    private var aboutSection: some View {
+        Section {
+            HStack {
+                Text("Version")
+                Spacer()
+                Text(versionText)
+                    .foregroundColor(theme.textSecondary)
+            }
+            .accessibilityElement(children: .combine)
+
+            if let url = URL(string: "https://apps.apple.com/app/id6782519703?action=write-review") {
+                Link(destination: url) {
+                    HStack {
+                        Label("Rate ScripturePal", systemImage: "star")
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(theme.textSecondary)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+        } header: {
+            Text("About")
+        } footer: {
+            Text("Your reading history is stored only on this device. ScripturePal doesn't collect or share your data.")
+        }
+        .foregroundColor(theme.textPrimary)
     }
 }
 
@@ -187,6 +309,8 @@ struct SettingsView: View {
 private struct ThemeSwatch: View {
     let appTheme: AppTheme
     let colorScheme: ColorScheme
+    /// Dynamic Type multiplier, so the strip grows with text.
+    var scale: CGFloat = 1
 
     private var colors: [Color] {
         let theme = (colorScheme == .dark ? appTheme.dark : appTheme.light).theme
@@ -198,7 +322,7 @@ private struct ThemeSwatch: View {
             ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
                 Rectangle()
                     .fill(color)
-                    .frame(width: 14, height: 16)
+                    .frame(width: 14 * min(scale, 1.6), height: 16 * min(scale, 1.6))
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 3))
@@ -219,6 +343,15 @@ enum ThemePreference: String, CaseIterable {
         case .system: return "System"
         case .light: return "Light"
         case .dark: return "Dark"
+        }
+    }
+
+    /// The style to force on every window, or `.unspecified` to follow the device.
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: return .unspecified
+        case .light: return .light
+        case .dark: return .dark
         }
     }
 }

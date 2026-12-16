@@ -2,9 +2,8 @@
 //  OnboardingView.swift
 //  ScripturePal
 //
-//  First-launch welcome flow: a couple of feature highlight pages, then
-//  tradition → translation (skipped when there's only one, e.g. Protestant)
-//  → theme selection. Writes straight into the same AppStorage keys Settings
+//  First-launch welcome flow: a couple of feature highlight pages, then one
+//  translation page (grouped by tradition, like Settings) → theme selection. Writes straight into the same AppStorage keys Settings
 //  uses, so choices made here are the real app settings, not a staged copy.
 //
 
@@ -25,7 +24,7 @@ struct OnboardingView: View {
     private var theme: Theme { themeManager.current }
 
     private enum Step {
-        case welcome, features, tradition, translation, theme
+        case welcome, features, translation, theme
     }
 
     private var categorizedTranslations: [String: [String]] {
@@ -33,18 +32,7 @@ struct OnboardingView: View {
         return Dictionary(grouping: all, by: { bible.tradition(of: $0) })
     }
 
-    /// Only worth a separate page when there's more than one option to pick
-    /// from — Protestant currently has just the one translation.
-    private var needsTranslationStep: Bool {
-        (categorizedTranslations[selectedTradition]?.count ?? 0) > 1
-    }
-
-    private var steps: [Step] {
-        var s: [Step] = [.welcome, .features, .tradition]
-        if needsTranslationStep { s.append(.translation) }
-        s.append(.theme)
-        return s
-    }
+    private let steps: [Step] = [.welcome, .features, .translation, .theme]
 
     private var clampedIndex: Int {
         min(pageIndex, steps.count - 1)
@@ -61,28 +49,28 @@ struct OnboardingView: View {
             // Capped width + centered, same margin convention as the rest
             // of the app's iPad layouts (Stats, Library, BookDetail).
             VStack(spacing: 0) {
-                Group {
-                    switch steps[clampedIndex] {
-                    case .welcome:
-                        WelcomePage(theme: theme)
-                    case .features:
-                        FeaturesPage(theme: theme)
-                    case .tradition:
-                        TraditionPage(selectedTradition: $selectedTradition, theme: theme)
-                    case .translation:
-                        TranslationPage(
-                            selectedTranslation: $selectedTranslation,
-                            options: categorizedTranslations[selectedTradition] ?? [],
-                            theme: theme
-                        )
-                    case .theme:
-                        ThemePage(themeManager: themeManager, colorScheme: colorScheme)
+                GeometryReader { proxy in
+                    ScrollView {
+                        page
+                            .padding(.horizontal, 28)
+                            .frame(maxWidth: .infinity, minHeight: proxy.size.height)
                     }
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .padding(.horizontal, 28)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transition(.opacity)
                 .id(clampedIndex)
+                // Swipe between pages. Off on the theme page, where a sideways
+                // drag scrolls the swatch row instead.
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 40)
+                        .onEnded { value in
+                            guard steps[clampedIndex] != .theme,
+                                  abs(value.translation.width) > abs(value.translation.height) * 2
+                            else { return }
+                            if value.translation.width < 0, !isLastStep { goNext() }
+                            else if value.translation.width > 0 { goBack() }
+                        }
+                )
 
                 // Page dots.
                 HStack(spacing: 6) {
@@ -94,6 +82,8 @@ struct OnboardingView: View {
                 }
                 .animation(.easeInOut(duration: 0.2), value: clampedIndex)
                 .padding(.bottom, 18)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Step \(clampedIndex + 1) of \(steps.count)")
 
                 // Navigation.
                 HStack {
@@ -101,6 +91,8 @@ struct OnboardingView: View {
                         Button("Back") { goBack() }
                             .font(.subheadline.weight(.medium))
                             .foregroundColor(theme.textSecondary)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     Spacer()
                     Button(isLastStep ? "Get Started" : "Next") { goNext() }
@@ -116,17 +108,38 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .animation(.easeInOut(duration: 0.25), value: clampedIndex)
-        // Keep the translation in sync with whichever tradition is active,
-        // same snap-to-first behavior as Settings.
-        .onChange(of: selectedTradition) { _, newTradition in
-            if let first = categorizedTranslations[newTradition]?.first,
-               !(categorizedTranslations[newTradition]?.contains(selectedTranslation) ?? false) {
-                selectedTranslation = first
-            }
+    }
+
+    @ViewBuilder private var page: some View {
+        switch steps[clampedIndex] {
+        case .welcome:
+            WelcomePage(theme: theme)
+        case .features:
+            FeaturesPage(theme: theme)
+        case .translation:
+            TranslationPage(
+                selectedTranslation: $selectedTranslation,
+                selectedTradition: $selectedTradition,
+                groups: translationGroups,
+                bible: bible,
+                theme: theme
+            )
+        case .theme:
+            ThemePage(themeManager: themeManager, colorScheme: colorScheme)
+        }
+    }
+
+    private let traditionOrder = ["Catholic", "Orthodox", "Protestant"]
+
+    private var translationGroups: [(tradition: String, names: [String])] {
+        traditionOrder.compactMap { tradition in
+            guard let names = categorizedTranslations[tradition], !names.isEmpty else { return nil }
+            return (tradition, names)
         }
     }
 
     private func goNext() {
+        Haptics.selectionChanged()
         if isLastStep {
             hasCompletedOnboarding = true
         } else {
@@ -150,14 +163,20 @@ private struct WelcomePage: View {
             Image(systemName: "book.closed.fill")
                 .font(.system(size: 60, weight: .medium))
                 .foregroundColor(theme.primary)
+                .accessibilityHidden(true)
             Text("Welcome to ScripturePal")
-                .font(.system(size: 30, weight: .bold, design: .serif))
+                .font(.system(.largeTitle, design: .serif).weight(.bold))
                 .foregroundColor(theme.textPrimary)
                 .multilineTextAlignment(.center)
-            Text("Your reading and study companion that helps you read scripture daily, track progess, and build a lasting relationship with The Word.")
+                .accessibilityAddTraits(.isHeader)
+            Text("Your reading and study companion that helps you read scripture daily, track progress, and build a lasting relationship with The Word.")
                 .font(.body)
                 .foregroundColor(theme.textSecondary)
                 .multilineTextAlignment(.center)
+            Text("Setup takes about a minute.")
+                .font(.footnote)
+                .foregroundColor(theme.textSecondary)
+                .padding(.top, 4)
             Spacer()
             Spacer()
         }
@@ -180,9 +199,10 @@ private struct FeaturesPage: View {
         VStack(alignment: .leading, spacing: 28) {
             Spacer()
             Text("A Few Highlights")
-                .font(.system(size: 26, weight: .bold, design: .serif))
+                .font(.system(.title, design: .serif).weight(.bold))
                 .foregroundColor(theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 20) {
                 ForEach(features, id: \.title) { feature in
@@ -191,6 +211,7 @@ private struct FeaturesPage: View {
                             .font(.title2)
                             .foregroundColor(theme.primary)
                             .frame(width: 30)
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(feature.title)
                                 .font(.subheadline.weight(.semibold))
@@ -208,72 +229,52 @@ private struct FeaturesPage: View {
     }
 }
 
-// MARK: - TraditionPage
-
-private struct TraditionPage: View {
-    @Binding var selectedTradition: String
-    let theme: Theme
-
-    private let traditions: [(name: String, description: String)] = [
-        ("Catholic", "Includes the Deuterocanonical books."),
-        ("Orthodox", "Includes the broader Eastern Orthodox canon."),
-        ("Protestant", "The 66-book Protestant canon.")
-    ]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Spacer()
-            Text("Choose Your Tradition")
-                .font(.system(size: 26, weight: .bold, design: .serif))
-                .foregroundColor(theme.textPrimary)
-            Text("This determines which translations and canon are shown to you. You can change this anytime in Settings.")
-                .font(.caption)
-                .foregroundColor(theme.textSecondary)
-
-            VStack(spacing: 12) {
-                ForEach(traditions, id: \.name) { tradition in
-                    SelectableRow(
-                        title: tradition.name,
-                        subtitle: tradition.description,
-                        isSelected: selectedTradition == tradition.name,
-                        theme: theme
-                    ) {
-                        selectedTradition = tradition.name
-                    }
-                }
-            }
-            Spacer()
-            Spacer()
-        }
-    }
-}
-
 // MARK: - TranslationPage
 
+/// One page for both choices, mirroring Settings: translations grouped under
+/// their tradition. Picking one also records its tradition.
 private struct TranslationPage: View {
     @Binding var selectedTranslation: String
-    let options: [String]
+    @Binding var selectedTradition: String
+    let groups: [(tradition: String, names: [String])]
+    let bible: BibleManager
     let theme: Theme
+
+    private func detail(for translation: String) -> String {
+        let books = bible.books(for: translation)
+        let chapters = books.reduce(0) { $0 + $1.chapters }
+        return "\(books.count) books · \(chapters.formatted()) chapters"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             Text("Choose a Translation")
-                .font(.system(size: 26, weight: .bold, design: .serif))
+                .font(.system(.title, design: .serif).weight(.bold))
                 .foregroundColor(theme.textPrimary)
-            Text("You can switch translations anytime in Settings.")
+                .accessibilityAddTraits(.isHeader)
+            Text("Translations differ in which books they include. Your reading history carries over if you switch later in Settings.")
                 .font(.caption)
                 .foregroundColor(theme.textSecondary)
 
-            VStack(spacing: 10) {
-                ForEach(options, id: \.self) { translation in
-                    SelectableRow(
-                        title: translation,
-                        subtitle: nil,
-                        isSelected: selectedTranslation == translation,
-                        theme: theme
-                    ) {
-                        selectedTranslation = translation
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(groups, id: \.tradition) { group in
+                    Text(group.tradition)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(theme.textSecondary)
+                        .padding(.top, 6)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(group.names, id: \.self) { translation in
+                        SelectableRow(
+                            title: translation,
+                            subtitle: detail(for: translation),
+                            isSelected: selectedTranslation == translation,
+                            theme: theme
+                        ) {
+                            Haptics.selectionChanged()
+                            selectedTranslation = translation
+                            selectedTradition = group.tradition
+                        }
                     }
                 }
             }
@@ -285,7 +286,7 @@ private struct TranslationPage: View {
 
 // MARK: - SelectableRow
 
-/// Shared tappable card used by the tradition and translation pages.
+/// Tappable card used by the translation page.
 private struct SelectableRow: View {
     let title: String
     let subtitle: String?
@@ -310,6 +311,7 @@ private struct SelectableRow: View {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(theme.primary)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(14)
@@ -323,6 +325,8 @@ private struct SelectableRow: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -340,12 +344,13 @@ private struct ThemePage: View {
         VStack(spacing: 14) {
             Spacer(minLength: 4)
             Text("Pick a Theme")
-                .font(.system(size: 26, weight: .bold, design: .serif))
+                .font(.system(.title, design: .serif).weight(.bold))
                 .foregroundColor(theme.textPrimary)
             Text("Your selected theme will apply across the entire app and may be changed at any time")
                 .font(.caption)
                 .foregroundColor(theme.textSecondary)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
 
             ThemeMockupPreview(theme: theme)
                 .padding(.top, 4)
@@ -354,6 +359,7 @@ private struct ThemePage: View {
                 HStack(spacing: 10) {
                     ForEach(AppTheme.allCases, id: \.self) { appTheme in
                         Button {
+                            Haptics.selectionChanged()
                             withAnimation(.easeInOut(duration: 0.25)) {
                                 themeManager.setBaseTheme(appTheme, systemScheme: colorScheme)
                             }
@@ -364,6 +370,7 @@ private struct ThemePage: View {
                                     .font(.caption2.weight(.medium))
                                     .foregroundColor(theme.textSecondary)
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                             }
                             .padding(8)
                             .background(
@@ -379,11 +386,23 @@ private struct ThemePage: View {
                             )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(appTheme.displayName)
+                        .accessibilityAddTraits(appTheme.rawValue == selectedThemeRaw ? .isSelected : [])
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.leading, 4)
+                // Extra room so the last swatch can scroll clear of the fade below.
+                .padding(.trailing, 40)
                 .padding(.vertical, 4)
             }
+            // Fade the trailing edge so it's clear the row scrolls.
+            .mask(
+                HStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 36)
+                }
+            )
             Spacer()
         }
     }
@@ -426,6 +445,7 @@ private struct ThemeMockupPreview: View {
             }
             MockActivityGrid(theme: theme)
         }
+        .accessibilityHidden(true)
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: Metrics.cardRadius)

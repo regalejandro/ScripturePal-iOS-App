@@ -30,4 +30,11 @@ enum Haptics {
         generator.prepare()
         generator.notificationOccurred(.success)
     }
+
+    /// Light tick for choosing an option from a list (onboarding choices).
+    static func selectionChanged() {
+        let generator = UISelectionFeedbackGenerator()
+        generator.prepare()
+        generator.selectionChanged()
+    }
 }
