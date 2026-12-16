@@ -35,7 +35,6 @@ struct BookDetailView: View {
     @State private var showingGroupManager = false
 
     // Reading session state
-    @State private var showingCompletionAlert = false
     /// The read that could start a session, while the inline "Start reading?"
     /// prompt is on screen.
     @State private var pendingAddToReadingRecord: ReadingRecord?
@@ -102,6 +101,7 @@ struct BookDetailView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
 
@@ -118,6 +118,7 @@ struct BookDetailView: View {
 
                 readingLogSection
             }
+            .id("pageTop")
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: 640)
@@ -125,6 +126,16 @@ struct BookDetailView: View {
             .animation(.easeInOut(duration: 0.25), value: showsSessionPrompt)
         }
         .coordinateSpace(name: "bookScroll")
+        // Finishing the book here shows the finished card (Read Again / Done
+        // Reading) in the header. Scroll all the way up: the card is always on
+        // screen from the top, and sits more centrally there than if it were
+        // pinned to the screen's top edge.
+        .onChange(of: sessionCompleted) {
+            if sessionCompleted {
+                withAnimation { proxy.scrollTo("pageTop", anchor: .top) }
+            }
+        }
+        }
         .onPreferenceChange(TitleBottomKey.self) { titleScrolledOff = $0 < 0 }
         .background(theme.background.ignoresSafeArea())
         .overlay(alignment: .bottom) {
@@ -149,22 +160,6 @@ struct BookDetailView: View {
         // Step 2 (optional): pick a custom date.
         .sheet(isPresented: $showingDatePicker) {
             datePickerSheet
-        }
-        // Cover-to-cover completion of the current reading session.
-        .alert("You've finished \(book.name)!", isPresented: $showingCompletionAlert) {
-            // No next-book suggestion here: the user just chose to stay with
-            // this book, so pointing them at the next one would be noise.
-            Button("Read Again") { startNewSession() }
-            Button("Done Reading", role: .destructive) {
-                removeFromCurrentlyReading()
-                // Offer before popping: the prompt lives at the root, so it
-                // outlives this view and lands on whatever pushed it.
-                offerNextBook()
-                dismiss()
-            }
-            Button("Stay in Session", role: .cancel) { }
-        } message: {
-            Text("You've read every chapter this session. What next?")
         }
         // Confirm ending a session that already has logged progress.
         .alert("Stop reading \(book.name)?", isPresented: $showingStopReadingAlert) {
@@ -257,6 +252,7 @@ struct BookDetailView: View {
             if isCurrentlyReading && sessionCompleted {
                 finishedRow
                     .padding(.top, 4)
+
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -347,7 +343,7 @@ struct BookDetailView: View {
                 .buttonStyle(.borderedProminent)
 
                 Button {
-                    removeFromCurrentlyReading()
+                    finishReading()
                 } label: {
                     Text("Done Reading")
                         .frame(maxWidth: .infinity, minHeight: 36)
@@ -708,6 +704,15 @@ struct BookDetailView: View {
         session.completed = false
     }
 
+    /// "Done Reading" on the finished card: ends the session, offers the next
+    /// book, and leaves the page. The prompt lives at the root, so it outlives
+    /// this view and lands on whatever screen pushed it.
+    private func finishReading() {
+        removeFromCurrentlyReading()
+        offerNextBook()
+        dismiss()
+    }
+
     private func removeFromCurrentlyReading() {
         if let session = readingSession {
             modelContext.delete(session)
@@ -808,22 +813,20 @@ struct BookDetailView: View {
         modelContext.insert(record)
 
         if isCurrentlyReading {
-            // Track session progress. If this read finished the book, show the
-            // completion prompt (with the success haptic) instead of the toast.
+            // Track session progress. If this read finished the book, celebrate
+            // instead of the usual toast; the finished card takes it from there.
             if recordSessionRead(record) {
                 celebrateCompletion()
-                // Let the confetti play on its own before the alert covers it.
-                DispatchQueue.main.asyncAfter(deadline: .now() + confetti.alertDelay) {
-                    showingCompletionAlert = true
-                }
                 return
             }
             Haptics.chapterLogged()
         } else if book.chapters == 1 {
             // A single-chapter book is finished outright by this one read, so
-            // there's no session to start — just record the completion.
+            // there's no session to start — just record the completion. No
+            // confetti: celebrations are for planned completions (a session),
+            // and this reader may simply have happened to read it.
             modelContext.insert(BookCompletion(canonicalKey: book.canonicalKey, contributingRecordIDs: [record.id]))
-            celebrateCompletion()
+            Haptics.chapterLogged()
         } else {
             // Not currently reading a multi-chapter book: offer (inline) to
             // start a session so future reads count toward it.

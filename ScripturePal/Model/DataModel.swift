@@ -21,7 +21,7 @@ struct Translation: Codable {
     var languageCode: String { language ?? "en" }
 }
 
-struct Book: Codable, Identifiable {
+struct Book: Codable, Identifiable, Hashable {
     let id: Int
     let name: String
     let chapters: Int

@@ -81,10 +81,12 @@ private struct KeyNumbersRow: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
+            // One row only when every label fits on one line at its natural
+            // width (fixedSize makes ViewThatFits reject the row otherwise).
             HStack(spacing: 0) {
                 ForEach(items.indices, id: \.self) { i in
                     if i > 0 { Divider().frame(height: 36) }
-                    StatPill(value: items[i].value, label: items[i].label, theme: theme)
+                    StatPill(value: items[i].value, label: items[i].label, theme: theme, singleLine: true)
                 }
             }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
@@ -328,6 +330,10 @@ struct StatPill: View {
     let value: String
     let label: String
     let theme: Theme
+    /// True in the one-row layout: the label keeps its natural single-line
+    /// width, so a label too long for the row pushes the layout to the grid.
+    /// In the grid it may wrap to two lines instead of truncating.
+    var singleLine = false
 
     var body: some View {
         VStack(spacing: 2) {
@@ -339,9 +345,12 @@ struct StatPill: View {
             Text(label)
                 .font(.caption2)
                 .foregroundColor(theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                .lineLimit(singleLine ? 1 : 2)
+                .fixedSize(horizontal: singleLine, vertical: false)
         }
+        // In the row, keep a little air between a label and its dividers.
+        .padding(.horizontal, singleLine ? 3 : 0)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)

@@ -2850,16 +2850,6 @@
         }
       }
     },
-    "Stay in Session" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguir en la sesión"
-          }
-        }
-      }
-    },
     "Step %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -3256,26 +3246,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminaste %@"
-          }
-        }
-      }
-    },
-    "You've finished %@!" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Terminaste %@!"
-          }
-        }
-      }
-    },
-    "You've read every chapter this session. What next?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leíste todos los capítulos de esta sesión. ¿Qué sigue?"
           }
         }
       }

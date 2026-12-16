@@ -11,7 +11,7 @@ ScripturePal helps users build a consistent reading habit by removing the fricti
 ### Reading
 - **Random chapter selector** — presents a single chapter to read, optionally filtered by book groups (e.g. Gospels, Wisdom Books), custom user-defined collections, or just the books you're currently reading.
 - **Currently Reading sessions** — mark a book as in-progress and track which chapters have been read during that specific session, with visual indicators in the chapter grid.
-- **Completion detection** — automatically recognizes when every chapter in a session has been read, prompting the user to start over, keep going, or finish the book, and records a running count of how many times each book has been completed. Finishing a book can also offer to start the next one.
+- **Completion detection** — automatically recognizes when every chapter in a session has been read, celebrating with confetti and taking the user to the book's page, where they can read it again, mark it done, or leave it for later, and records a running count of how many times each book has been completed. Finishing a book can also offer to start the next one.
 - **Flexible logging** — log a chapter as read for today or for a specific past date and time, with full edit/delete support in the reading log.
 
 ### Traditions, Canons & Translations

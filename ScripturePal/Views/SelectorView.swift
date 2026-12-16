@@ -57,12 +57,10 @@ struct SelectorView: View {
     /// Scales with Dynamic Type so the filter button's glyph never outgrows it.
     @ScaledMetric(relativeTo: .title) private var filterButtonSize: CGFloat = 62
 
-    // Reading session completion prompt, shown when logging from here
-    // finishes a book that's already in Currently Reading (same alert as
-    // BookDetailView's).
-    @State private var showingCompletionAlert = false
-    @State private var completionBookKey: String?
-    @State private var completionBookName: String = ""
+    /// Set when logging from here finishes a book that's in Currently Reading:
+    /// opens that book's page, where the finished card offers Read Again /
+    /// Done Reading.
+    @State private var finishedBook: Book?
 
     /// True if the current session's selection has been marked as read.
     /// Uses markedAsRead as a session-level fallback so the Last Selected
@@ -135,7 +133,7 @@ struct SelectorView: View {
     // BookDetailView's "Reading" toggle). It only matters once a book is
     // already being read: chapters logged here feed the active session the
     // same way BookDetailView's chapter grid does, and finishing the book
-    // from here shows the same completion alert.
+    // from here opens that book's page.
 
     private func session(for key: String) -> CurrentlyReading? {
         currentlyReading.first { $0.canonicalKey == key }
@@ -167,7 +165,7 @@ struct SelectorView: View {
 
     /// Logs a chapter read for `pointer`:
     /// - Already reading: feeds the chapter into the active session, showing
-    ///   the completion alert if this finishes the book.
+    ///   that book's page (with confetti) if this finishes the book.
     /// - Single-chapter book, not reading: that one read finishes it outright.
     /// - Multi-chapter book, not reading: just a normal logged read — Selector
     ///   never offers to start a session.
@@ -195,31 +193,16 @@ struct SelectorView: View {
             )
             modelContext.insert(BookCompletion(canonicalKey: pointer.canonicalKey, contributingRecordIDs: ids))
 
-            completionBookKey = pointer.canonicalKey
-            completionBookName = pointer.bookName
             Haptics.bookCompleted()
             confetti.fire()
-            // Let the confetti play on its own before the alert covers it.
-            DispatchQueue.main.asyncAfter(deadline: .now() + confetti.alertDelay) {
-                showingCompletionAlert = true
-            }
+            // The confetti overlay lives above the whole app, so it keeps
+            // playing as the book's page slides in.
+            finishedBook = selectedBook
         } else if session(for: pointer.canonicalKey) == nil && selectedBook.chapters == 1 {
+            // Quiet on purpose: no confetti or success haptic, because the reader
+            // may just have happened to read it. Celebrations are for sessions.
             modelContext.insert(BookCompletion(canonicalKey: pointer.canonicalKey, contributingRecordIDs: [record.id]))
-            Haptics.bookCompleted()
-            confetti.fire()
         }
-    }
-
-    /// Begin a fresh session for the book in the completion alert (Read Again).
-    private func startNewSessionForCompletionBook() {
-        guard let key = completionBookKey, let activeSession = session(for: key) else { return }
-        activeSession.addedAt = .now
-        activeSession.completed = false
-    }
-
-    private func removeCompletionBookFromReading() {
-        guard let key = completionBookKey, let activeSession = session(for: key) else { return }
-        modelContext.delete(activeSession)
     }
 
     private func recentLeading(_ selection: RecentSelection) -> some View {
@@ -531,15 +514,8 @@ struct SelectorView: View {
                 .sheet(isPresented: $showSettings) {
                     SettingsView()
                 }
-                .alert(
-                    "You've finished \(completionBookName)!",
-                    isPresented: $showingCompletionAlert
-                ) {
-                    Button("Read Again") { startNewSessionForCompletionBook() }
-                    Button("Done Reading", role: .destructive) { removeCompletionBookFromReading() }
-                    Button("Stay in Session", role: .cancel) { }
-                } message: {
-                    Text("You've read every chapter this session. What next?")
+                .navigationDestination(item: $finishedBook) { book in
+                    BookDetailView(book: book)
                 }
             }
         }

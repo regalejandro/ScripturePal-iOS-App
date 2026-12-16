@@ -18,14 +18,8 @@ final class ConfettiTrigger: ObservableObject {
     /// Identifies the burst currently on screen; nil when there isn't one.
     @Published fileprivate(set) var burstID: UUID?
 
-    /// How long a screen should hold off its completion alert so the confetti
-    /// gets a moment on its own. Zero when Reduce Motion skips the confetti.
-    var alertDelay: TimeInterval {
-        UIAccessibility.isReduceMotionEnabled ? 0 : 1.2
-    }
-
     /// Starts a burst. Does nothing when Reduce Motion is on, so those users
-    /// get the success haptic and the alert without the animation.
+    /// get the success haptic without the animation.
     func fire() {
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         let id = UUID()
